@@ -1,3 +1,4 @@
+import { fontSizes, spacings } from '../../../pre-cooked/amitges/style-consts';
 import { defineChipsStyles } from './define-styles';
 
 const themeColors = {
@@ -12,14 +13,13 @@ const themeColors = {
 /** Default preset: plain group with optional header and feedback text. */
 export const chipsStyleDefinition = defineChipsStyles({
     defaultTokens: {
-        headerFontSize: 14,
-        feedbackFontSize: 14,
+        headerFontSize: fontSizes.l,
+        feedbackFontSize: fontSizes.s,
         font: 'body',
         headerFontWeight: 400,
         feedbackFontWeight: 400,
-        gap: 8,
-        rowGap: 8,
-        sectionGap: 6,
+        contentGap: spacings.s8,
+        sectionGap: spacings.s12,
         opacity: 1,
         ...themeColors.light.default,
     },
@@ -46,8 +46,7 @@ export const chipsStyleDefinition = defineChipsStyles({
     slotStyles: {
         container: () => ({}),
         content: (tokens) => ({
-            columnGap: tokens.gap,
-            rowGap: tokens.rowGap,
+            gap: tokens.contentGap,
         }),
         header: (tokens, { font }) => ({
             ...font(tokens.font, tokens.headerFontWeight),
