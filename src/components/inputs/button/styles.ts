@@ -28,6 +28,7 @@ export const buttonStyleDefinition = defineButtonStyles({
         borderColor: 'transparent',
         borderWidth: 1,
         scale: 1,
+        opacity: 1,
     },
     influenceResolvers: {
         theme: {
@@ -135,35 +136,8 @@ export const buttonStyleDefinition = defineButtonStyles({
         pressed: {
             scale: 1.02,
         },
-        disabled: ({ theme, variant }) => {
-            const solidVariant =
-                variant === 'solid'
-                    ? {
-                          bgColor:
-                              theme === 'light'
-                                  ? colors.gray_800
-                                  : colors.gray_300,
-                          textColor:
-                              theme === 'light'
-                                  ? colors.gray_1000
-                                  : colors.gray_500,
-                      }
-                    : {};
-
-            const disabledTextColor =
-                theme === 'light' ? colors.gray_700 : colors.gray_400;
-            const outlineVariant =
-                variant === 'outline'
-                    ? {
-                          borderColor: disabledTextColor,
-                      }
-                    : {};
-
-            return {
-                textColor: disabledTextColor,
-                ...solidVariant,
-                ...outlineVariant,
-            };
+        disabled: {
+            opacity: 0.2,
         },
     },
     slotStyles: {
@@ -180,6 +154,7 @@ export const buttonStyleDefinition = defineButtonStyles({
             alignSelf: tokens.alignSelf,
             gap: tokens.iconGap,
             transform: [{ scale: tokens.scale }],
+            opacity: tokens.opacity,
         }),
         text: (tokens, { font }) => ({
             ...font(tokens.font, tokens.fontWeight),

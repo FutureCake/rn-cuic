@@ -65,6 +65,8 @@ export type ButtonTokens = {
     borderColor: ColorValue;
     borderWidth: number;
     scale: number;
+    /** Container opacity; used for disabled feedback. */
+    opacity: number;
 };
 
 export type ButtonInfluences<

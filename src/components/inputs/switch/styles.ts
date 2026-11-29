@@ -9,13 +9,6 @@ const themeColors = {
             textColor: '#000',
             activeTextColor: '#FFF',
         },
-        disabled: {
-            bgColor: '#ddd',
-            borderColor: '#ddd',
-            indicatorColor: '#6f6f6f',
-            textColor: '#6f6f6f',
-            activeTextColor: '#ddd',
-        },
     },
     dark: {
         default: {
@@ -24,13 +17,6 @@ const themeColors = {
             indicatorColor: '#FFF',
             textColor: '#FFF',
             activeTextColor: '#000',
-        },
-        disabled: {
-            bgColor: '#505050',
-            borderColor: '#505050',
-            indicatorColor: '#adadad',
-            textColor: '#adadad',
-            activeTextColor: '#505050',
         },
     },
 } as const;
@@ -50,6 +36,7 @@ export const switchStyleDefinition = defineSwitchStyles({
         padding: 2,
         optionPaddingX: 22,
         optionPaddingY: 10,
+        opacity: 1,
         ...themeColors.light.default,
     },
     influenceResolvers: {
@@ -59,7 +46,9 @@ export const switchStyleDefinition = defineSwitchStyles({
         },
     },
     stateResolvers: {
-        disabled: ({ theme }) => themeColors[theme].disabled,
+        disabled: {
+            opacity: 0.2,
+        },
     },
     slotStyles: {
         container: (tokens) => ({
@@ -70,6 +59,7 @@ export const switchStyleDefinition = defineSwitchStyles({
             borderWidth: tokens.borderWidth,
             borderColor: tokens.borderColor,
             padding: tokens.padding,
+            opacity: tokens.opacity,
         }),
         indicator: (tokens) => ({
             position: 'absolute',

@@ -26,6 +26,8 @@ export type ToggleTokens = {
     bgColor: ColorValue;
     borderColor: ColorValue;
     indicatorColor: ColorValue;
+    /** Container opacity; used for disabled feedback. */
+    opacity: number;
 };
 
 export type ToggleInfluences<Theme extends string = ThemeMode> = {

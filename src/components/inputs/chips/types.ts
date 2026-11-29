@@ -61,6 +61,8 @@ export type ChipsTokens = {
     sectionGap: number;
     headerColor: ColorValue;
     feedbackColor: ColorValue;
+    /** Header and feedback opacity; used for disabled feedback. Chips fade themselves. */
+    opacity: number;
 };
 
 export type ChipsInfluences<

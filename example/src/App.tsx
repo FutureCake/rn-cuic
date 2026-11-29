@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import {
@@ -14,7 +14,6 @@ import { switchFactory } from '../../src/components/inputs/switch';
 import { textAreaFactory } from '../../src/components/inputs/text-inputs/text-area';
 import { textFieldFactory } from '../../src/components/inputs/text-inputs/text-field';
 import { toggleFactory } from '../../src/components/inputs/toggle';
-import { Box } from '../../src/components/layouts/box';
 import { HStack, VStack } from '../../src/components/layouts/stacks';
 import { bottomSheetFactory } from '../../src/components/overlays/bottom-sheet';
 import { modalFactory } from '../../src/components/overlays/modal';
@@ -212,25 +211,29 @@ function Showcase() {
     const [message, setMessage] = useState('');
     const [sheetOpen, setSheetOpen] = useState(true);
     const [modalOpen, setModalOpen] = useState(false);
+    const [uselessToggleActive, setUselessToggleActive] = useState(false);
 
     return (
-        <View
-            style={[
-                styles.screen,
-                { backgroundColor: dark ? '#111111' : '#ffffff' },
-            ]}
-        >
+        <Surface variant="neutral" style={styles.screen}>
             <ScrollView
                 style={styles.screen}
                 contentContainerStyle={[styles.container, { paddingTop: top }]}
             >
-                <View style={styles.row}>
-                    <Text>Dark theme</Text>
+                <VStack padding={8} spacing={8} style={styles.row}>
+                    <HStack spacing={8}>
+                        <Text>Dark theme</Text>
+                        <Toggle
+                            active={dark}
+                            onChange={(next) =>
+                                setTheme(next ? 'dark' : 'light')
+                            }
+                        />
+                    </HStack>
                     <Toggle
-                        active={dark}
-                        onChange={(next) => setTheme(next ? 'dark' : 'light')}
+                        active={uselessToggleActive}
+                        onChange={setUselessToggleActive}
                     />
-                </View>
+                </VStack>
 
                 <VStack spacing={8}>
                     <Text variant="title">Typography</Text>
@@ -267,8 +270,22 @@ function Showcase() {
                     onChange={(next) => setSelectedTopics(next)}
                 >
                     {topics.map((topic) => (
-                        <Chip key={topic} value={topic} text={topic} />
+                        <Chip
+                            variant="square"
+                            size="s"
+                            key={topic}
+                            value={topic}
+                            text={topic}
+                        />
                     ))}
+                    <Chip
+                        variant="square"
+                        size="s"
+                        value="with icons"
+                        text="WITH ICONS"
+                        onClose={() => {}}
+                        icon={require('../assets/android-icon-monochrome.png')}
+                    />
                 </Chips>
 
                 <TextField
@@ -276,6 +293,8 @@ function Showcase() {
                     placeholder="you@example.com"
                     value={email}
                     onChangeText={setEmail}
+                    autoCapitalize="none"
+
                     feedback="We never share your email."
                     validation={{
                         showFeedbackOn: 'blur',
@@ -295,6 +314,7 @@ function Showcase() {
                     placeholder="Anything you want to add?"
                     value={message}
                     onChangeText={setMessage}
+
                     numLines={3}
                     maxLines={8}
                     feedback="Grows with your message, up to 8 lines."
@@ -309,10 +329,6 @@ function Showcase() {
                         />
                     ))}
                 </HStack>
-
-                <Box padding={{ x: 24, top: 8, bottom: 16 }} style={styles.box}>
-                    <Text theme="light">Box with x + top/bottom padding</Text>
-                </Box>
 
                 <HStack spacing={12}>
                     {(['framed', 'contained', 'neutral'] as const).map(
@@ -385,7 +401,7 @@ function Showcase() {
                     <Button text="Done" onPress={() => setModalOpen(false)} />
                 </Modal>
             )}
-        </View>
+        </Surface>
     );
 }
 

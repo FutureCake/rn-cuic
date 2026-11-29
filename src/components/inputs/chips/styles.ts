@@ -3,11 +3,9 @@ import { defineChipsStyles } from './define-styles';
 const themeColors = {
     light: {
         default: { headerColor: '#222', feedbackColor: '#222' },
-        disabled: { headerColor: '#b5b5b5', feedbackColor: '#b5b5b5' },
     },
     dark: {
         default: { headerColor: '#e3e3e3', feedbackColor: '#e3e3e3' },
-        disabled: { headerColor: '#6a6a6a', feedbackColor: '#6a6a6a' },
     },
 } as const;
 
@@ -22,6 +20,7 @@ export const chipsStyleDefinition = defineChipsStyles({
         gap: 8,
         rowGap: 8,
         sectionGap: 6,
+        opacity: 1,
         ...themeColors.light.default,
     },
     influenceResolvers: {
@@ -30,7 +29,7 @@ export const chipsStyleDefinition = defineChipsStyles({
             light: themeColors.light.default,
             dark: themeColors.dark.default,
         },
-        // Declared after theme: variants override the theme's feedback color.
+        // Declared last: feedback has top priority and overrides every other influence.
         feedbackVariant: {
             info: {},
             warning: { feedbackColor: '#ff0' },
@@ -38,7 +37,11 @@ export const chipsStyleDefinition = defineChipsStyles({
         },
     },
     stateResolvers: {
-        disabled: ({ theme }) => themeColors[theme].disabled,
+        // Applied to header and feedback only: the group disables each chip,
+        // which fades itself, so fading the container would compound.
+        disabled: {
+            opacity: 0.2,
+        },
     },
     slotStyles: {
         container: () => ({}),
@@ -50,12 +53,14 @@ export const chipsStyleDefinition = defineChipsStyles({
             ...font(tokens.font, tokens.headerFontWeight),
             fontSize: tokens.headerFontSize,
             color: tokens.headerColor,
+            opacity: tokens.opacity,
             marginBottom: tokens.sectionGap,
         }),
         feedback: (tokens, { font }) => ({
             ...font(tokens.font, tokens.feedbackFontWeight),
             fontSize: tokens.feedbackFontSize,
             color: tokens.feedbackColor,
+            opacity: tokens.opacity,
             marginTop: tokens.sectionGap,
         }),
     },
