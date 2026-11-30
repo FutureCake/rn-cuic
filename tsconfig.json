@@ -32,6 +32,9 @@
             "rn-cuic/icon": [
                 "./src/components/visuals/icon/index"
             ],
+            "rn-cuic/progress-indicator": [
+                "./src/components/visuals/progress-indicator/index"
+            ],
             "rn-cuic/surface": [
                 "./src/components/visuals/surface/index"
             ],
@@ -52,6 +55,9 @@
             ],
             "rn-cuic/text-field": [
                 "./src/components/inputs/text-inputs/text-field/index"
+            ],
+            "rn-cuic/wizard": [
+                "./src/components/flows/wizard/index"
             ],
         },
         "allowUnreachableCode": false,

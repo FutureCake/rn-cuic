@@ -55,6 +55,11 @@
             "types": "./lib/typescript/src/components/visuals/icon/index.d.ts",
             "default": "./lib/module/components/visuals/icon/index.js"
         },
+        "./progress-indicator": {
+            "rn-cuic-source": "./src/components/visuals/progress-indicator/index.ts",
+            "types": "./lib/typescript/src/components/visuals/progress-indicator/index.d.ts",
+            "default": "./lib/module/components/visuals/progress-indicator/index.js"
+        },
         "./surface": {
             "rn-cuic-source": "./src/components/visuals/surface/index.tsx",
             "types": "./lib/typescript/src/components/visuals/surface/index.d.ts",
@@ -89,6 +94,11 @@
             "rn-cuic-source": "./src/components/inputs/text-inputs/text-field/index.tsx",
             "types": "./lib/typescript/src/components/inputs/text-inputs/text-field/index.d.ts",
             "default": "./lib/module/components/inputs/text-inputs/text-field/index.js"
+        },
+        "./wizard": {
+            "rn-cuic-source": "./src/components/flows/wizard/index.ts",
+            "types": "./lib/typescript/src/components/flows/wizard/index.d.ts",
+            "default": "./lib/module/components/flows/wizard/index.js"
         },
         "./package.json": "./package.json"
     },

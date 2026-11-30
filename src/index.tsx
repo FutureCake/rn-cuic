@@ -1,3 +1,4 @@
+export * from './components/flows/wizard';
 export * from './components/inputs/button';
 export * from './components/inputs/chip';
 export * from './components/inputs/chips';
@@ -10,6 +11,7 @@ export * from './components/layouts/stacks';
 export * from './components/overlays/bottom-sheet';
 export * from './components/overlays/modal';
 export * from './components/visuals/icon';
+export * from './components/visuals/progress-indicator';
 export * from './components/visuals/surface';
 export * from './components/visuals/text';
 export * from './core';
