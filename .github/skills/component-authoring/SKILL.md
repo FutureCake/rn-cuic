@@ -73,6 +73,15 @@ src/components/<category>/<component>/   # category: inputs | overlays | visuals
 ├── constants.ts          # ONLY if fixed behavioral constants exist (gesture
 │                         #   thresholds, durations, spring configs). These are
 │                         #   deliberately NOT tokens — not themeable.
+├── utils.ts              # ONLY if the root needs plain helper functions
+│                         #   (child splitting, clamping, style picking). Keep
+│                         #   them out of create-<component>.tsx; helpers
+│                         #   shared by several components go to shared/utils/.
+├── animations.ts         # ONLY if the component has Reanimated layout
+│                         #   animations (entering/exiting worklets + their
+│                         #   timing configs). Token-driven ones take the
+│                         #   token value and return the worklet (modal:
+│                         #   backdropEntering(opacity)).
 ├── hooks/                # ONLY if the root outgrows comfortable reading:
 │   └── use-<name>.ts     #   cohesive dedicated hooks (bottom-sheet:
 │                         #   use-bottom-sheet-slots = slot extraction + its

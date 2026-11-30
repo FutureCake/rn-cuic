@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { hasSlot } from '../../../../shared/utils/has-slot';
 import {
@@ -11,13 +10,7 @@ import { TextAreaFeedback } from './slots/feedback';
 import { TextAreaHeader } from './slots/header';
 import { TextAreaInput } from './slots/input';
 import type { TextAreaBuilderOptions, TextAreaProps } from './types';
-
-/** The input's resolved font metrics, so hidden measuring text matches it. */
-function pickTypography(style: StyleProp<TextStyle>): TextStyle {
-    const { fontFamily, fontWeight, fontSize, letterSpacing } =
-        StyleSheet.flatten(style) ?? {};
-    return { fontFamily, fontWeight, fontSize, letterSpacing };
-}
+import { pickTypography } from './utils';
 
 /**
  * Bind shared behavior to the configured defaults and style hooks; the slot

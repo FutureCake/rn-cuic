@@ -13,6 +13,7 @@ import type { ResolvedComponentTokens } from '../../../../../providers-and-hooks
 import { CARET_BLINK, SECURE_CHARACTER } from '../constants';
 import { useSlotContext } from '../context';
 import type { OTPFieldStyleDefinition } from '../types';
+import { nearestCellIndex, type CellLayout } from '../utils';
 
 export type OTPFieldCellRenderProps = {
     /** The typed character (unmasked, even when `secure`). */
@@ -45,8 +46,6 @@ export type OTPFieldCellsProps = {
     children?: (cell: OTPFieldCellRenderProps) => ReactNode;
 };
 
-type CellLayout = { x: number; width: number };
-
 export function OTPFieldCells({ style, children }: OTPFieldCellsProps) {
     const {
         styles,
@@ -69,20 +68,9 @@ export function OTPFieldCells({ style, children }: OTPFieldCellsProps) {
     /** The input covers the cells, so a tap maps to the nearest cell. */
     function handlePressIn(event: GestureResponderEvent) {
         inputProps.onPressIn?.(event);
-        const x = event.nativeEvent.locationX;
-        let nearest = 0;
-        layouts.current.forEach((layout, index) => {
-            const nearestLayout = layouts.current[nearest];
-            const distance = Math.abs(layout.x + layout.width / 2 - x);
-            if (
-                nearestLayout === undefined ||
-                distance <
-                    Math.abs(nearestLayout.x + nearestLayout.width / 2 - x)
-            ) {
-                nearest = index;
-            }
-        });
-        selectCell(nearest);
+        selectCell(
+            nearestCellIndex(layouts.current, event.nativeEvent.locationX)
+        );
     }
 
     return (

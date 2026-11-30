@@ -1,12 +1,4 @@
-import {
-    Children,
-    Fragment,
-    isValidElement,
-    useEffect,
-    useRef,
-    useState,
-    type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Animated, {
     Easing,
     useAnimatedStyle,
@@ -16,11 +8,8 @@ import Animated, {
 import { hasSlot } from '../../../shared/utils/has-slot';
 import { ContextProvider } from './context';
 import { SwitchOption } from './slots/option';
-import type {
-    SwitchBuilderOptions,
-    SwitchOptionData,
-    SwitchProps,
-} from './types';
+import type { SwitchBuilderOptions, SwitchProps } from './types';
+import { collectOptions } from './utils';
 
 const slideTiming = { duration: 300, easing: Easing.inOut(Easing.cubic) };
 const crossfadeTiming = { duration: 400, easing: Easing.inOut(Easing.cubic) };
@@ -30,21 +19,6 @@ const optionsWrapperStyle = {
     width: '100%',
     flexDirection: 'row',
 } as const;
-
-/** Collect option metadata from Switch.Option children, through fragments. */
-function collectOptions(children: ReactNode): SwitchOptionData<unknown>[] {
-    const options: SwitchOptionData<unknown>[] = [];
-    for (const child of Children.toArray(children)) {
-        if (!isValidElement<{ children?: ReactNode }>(child)) continue;
-        if (child.type === SwitchOption) {
-            const { title, value } = child.props as SwitchOptionData<unknown>;
-            options.push({ title, value });
-        } else if (child.type === Fragment) {
-            options.push(...collectOptions(child.props.children));
-        }
-    }
-    return options;
-}
 
 /**
  * Bind shared behavior to the configured style hooks. The switch is

@@ -9,29 +9,7 @@ import { OTPFieldCells } from './slots/cells';
 import { OTPFieldFeedback } from './slots/feedback';
 import { OTPFieldHeader } from './slots/header';
 import type { OTPFieldBuilderOptions, OTPFieldProps } from './types';
-
-/** Cell indexes followed by a separator; invalid groups render ungrouped. */
-function separatorIndexes(groups: number[] | undefined, length: number) {
-    const indexes = new Set<number>();
-    if (groups === undefined) return indexes;
-    const valid =
-        groups.every((size) => Number.isInteger(size) && size > 0) &&
-        groups.reduce((sum, size) => sum + size, 0) === length;
-    if (!valid) {
-        if (__DEV__) {
-            console.warn(
-                `OTPField: groups [${groups.join(', ')}] must be positive integers summing to length (${length}); rendering ungrouped.`
-            );
-        }
-        return indexes;
-    }
-    let end = 0;
-    for (const size of groups.slice(0, -1)) {
-        end += size;
-        indexes.add(end - 1);
-    }
-    return indexes;
-}
+import { separatorIndexes } from './utils';
 
 /**
  * Bind shared behavior to the configured defaults and style hooks; the slot

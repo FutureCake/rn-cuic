@@ -1,7 +1,12 @@
 import { StyleSheet } from 'react-native';
-import Animated, { Easing, withTiming } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { AnimatedPressable } from '../../../shared/libs/reanimated';
-import { ANIMATION_DURATION, ENTER_TRANSLATE_Y } from './constants';
+import {
+    backdropEntering,
+    backdropExiting,
+    cardEntering,
+    cardExiting,
+} from './animations';
 import type { ModalBuilderOptions, ModalProps } from './types';
 
 /** Structural only; visuals belong to the slot styles. */
@@ -16,46 +21,6 @@ const structural = StyleSheet.create({
         pointerEvents: 'box-none',
     },
 });
-
-const timingIn = {
-    duration: ANIMATION_DURATION,
-    easing: Easing.out(Easing.cubic),
-};
-const timingOut = {
-    duration: ANIMATION_DURATION,
-    easing: Easing.in(Easing.cubic),
-};
-
-/** Fade in while sliding up from below; reversed automatically on unmount. */
-const cardEntering = () => {
-    'worklet';
-    return {
-        initialValues: {
-            opacity: 0,
-            transform: [{ translateY: ENTER_TRANSLATE_Y }],
-        },
-        animations: {
-            opacity: withTiming(1, timingIn),
-            transform: [{ translateY: withTiming(0, timingIn) }],
-        },
-    };
-};
-
-const cardExiting = () => {
-    'worklet';
-    return {
-        initialValues: {
-            opacity: 1,
-            transform: [{ translateY: 0 }],
-        },
-        animations: {
-            opacity: withTiming(0, timingOut),
-            transform: [
-                { translateY: withTiming(ENTER_TRANSLATE_Y, timingOut) },
-            ],
-        },
-    };
-};
 
 /**
  * Bind shared behavior to the configured style hooks. The modal is
@@ -102,24 +67,6 @@ export function createModal<Theme extends string>({
         const outsideCloses = closeOnPressOutside && onClose !== undefined;
         const showOverlay = backdrop || outsideCloses;
 
-        // The scrim rests at the token opacity; entering/exiting fade it.
-        const backdropEntering = () => {
-            'worklet';
-            return {
-                initialValues: { opacity: 0 },
-                animations: {
-                    opacity: withTiming(backdropOpacity, timingIn),
-                },
-            };
-        };
-        const backdropExiting = () => {
-            'worklet';
-            return {
-                initialValues: { opacity: backdropOpacity },
-                animations: { opacity: withTiming(0, timingOut) },
-            };
-        };
-
         return (
             <>
                 {showOverlay && (
@@ -127,8 +74,16 @@ export function createModal<Theme extends string>({
                         accessibilityRole={outsideCloses ? 'button' : undefined}
                         accessibilityLabel={outsideCloses ? 'Close' : undefined}
                         onPress={outsideCloses ? onClose : undefined}
-                        entering={backdrop ? backdropEntering : undefined}
-                        exiting={backdrop ? backdropExiting : undefined}
+                        entering={
+                            backdrop
+                                ? backdropEntering(backdropOpacity)
+                                : undefined
+                        }
+                        exiting={
+                            backdrop
+                                ? backdropExiting(backdropOpacity)
+                                : undefined
+                        }
                         style={[
                             structural.backdrop,
                             backdrop && styles.backdrop,
