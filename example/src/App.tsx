@@ -11,6 +11,7 @@ import { buttonFactory } from '../../src/components/inputs/button';
 import { chipFactory } from '../../src/components/inputs/chip';
 import { chipsFactory } from '../../src/components/inputs/chips';
 import { switchFactory } from '../../src/components/inputs/switch';
+import { otpFieldFactory } from '../../src/components/inputs/text-inputs/otp';
 import { textAreaFactory } from '../../src/components/inputs/text-inputs/text-area';
 import { textFieldFactory } from '../../src/components/inputs/text-inputs/text-field';
 import { toggleFactory } from '../../src/components/inputs/toggle';
@@ -37,7 +38,7 @@ const typePalette = {
  */
 const customTextDefinition = defineTextStyles({
     defaultTokens: {
-        font: 'body',
+        font: 'default',
         fontWeight: 400,
         fontSize: 16,
         lineHeight: 24,
@@ -51,7 +52,6 @@ const customTextDefinition = defineTextStyles({
         },
         variant: {
             title: {
-                font: 'heading',
                 fontWeight: 700,
                 fontSize: 28,
                 lineHeight: 34,
@@ -99,6 +99,7 @@ const {
     Chips,
     Icon,
     Modal,
+    OTPField,
     ProgressIndicator,
     Surface,
     Text,
@@ -115,15 +116,14 @@ const {
     // own fonts (e.g. expo-font) and pass the registered names here.
     // fonts: {
     //     // One face per weight: weights resolve to the nearest face.
-    //     body: {
+    //     default: {
     //         400: 'AvenirNext-Regular',
     //         500: 'AvenirNext-Medium',
     //         600: 'AvenirNext-DemiBold',
     //         700: 'AvenirNext-Bold',
     //     },
-    //     // A natively registered family: fontWeight passes through.
-    //     heading: 'Georgia',
-    //     // A custom role, used by the Text `code` variant.
+    //     // A custom role, used by the Text `code` variant. A natively
+    //     // registered family: fontWeight passes through.
     //     code: 'Menlo',
     // },
     components: {
@@ -133,6 +133,7 @@ const {
         Chips: chipsFactory(),
         Icon: iconFactory(),
         Modal: modalFactory(),
+        OTPField: otpFieldFactory(),
         ProgressIndicator: progressIndicatorFactory(),
         Surface: surfaceFactory(),
         Text: textFactory({
@@ -215,6 +216,7 @@ function Showcase() {
     const [selectedTopics, setSelectedTopics] = useState(['News']);
     const [email, setEmail] = useState('');
     const [message, setMessage] = useState('');
+    const [code, setCode] = useState('');
     const [sheetOpen, setSheetOpen] = useState(true);
     const [modalOpen, setModalOpen] = useState(false);
     const [uselessToggleActive, setUselessToggleActive] = useState(false);
@@ -324,6 +326,25 @@ function Showcase() {
                     numLines={3}
                     maxLines={8}
                     feedback="Grows with your message, up to 8 lines."
+                />
+
+                <OTPField
+                    header="Verification code"
+                    length={5}
+                    value={code}
+                    onChangeText={setCode}
+                    feedback="Enter the 6-digit code we sent you."
+                    validation={{
+                        showFeedbackOn: 'change',
+                        validator: (text) =>
+                            text.length < 6 || text === '424242'
+                                ? { valid: true }
+                                : {
+                                      valid: false,
+                                      variant: 'error',
+                                      message: 'Wrong code (try 424242).',
+                                  },
+                    }}
                 />
 
                 <HStack align="center" justify="space-between">

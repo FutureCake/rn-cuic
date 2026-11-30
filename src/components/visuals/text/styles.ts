@@ -6,13 +6,12 @@ const palette = {
 } as const;
 
 /**
- * Default preset: a four-step type scale. Titles use the `heading` font role
- * (falling back to `body`); everything else uses `body`. Color and size
- * changes animate, so theme switches fade instead of snapping.
+ * Default preset: a four-step type scale on the `default` font role. Color
+ * and size changes animate, so theme switches fade instead of snapping.
  */
 export const textStyleDefinition = defineTextStyles({
     defaultTokens: {
-        font: 'body',
+        font: 'default',
         fontWeight: 400,
         fontSize: 16,
         lineHeight: 24,
@@ -26,7 +25,6 @@ export const textStyleDefinition = defineTextStyles({
         },
         variant: {
             title: {
-                font: 'heading',
                 fontWeight: 700,
                 fontSize: 28,
                 lineHeight: 34,

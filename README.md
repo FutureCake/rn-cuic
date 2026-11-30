@@ -208,9 +208,9 @@ const { Button, Text, StylesProvider } = createUI({
     theme: 'light',
     fonts: {
         // One face per weight: each weight resolves to the nearest face.
-        body: { 400: 'Inter-Regular', 500: 'Inter-Medium', 700: 'Inter-Bold' },
-        // A natively registered family: fontWeight passes through.
-        heading: 'Fraunces',
+        default: { 400: 'Inter-Regular', 500: 'Inter-Medium', 700: 'Inter-Bold' },
+        // A custom role as a natively registered family: fontWeight passes through.
+        display: 'Fraunces',
     },
     components: {
         Button: buttonFactory(),
@@ -219,9 +219,9 @@ const { Button, Text, StylesProvider } = createUI({
 });
 ```
 
-- **Roles.** `body` is every component's default; `heading` is used by Text
-  titles. `heading` falls back to `body` and `body` to the system font, so
-  `fonts: { body: … }` alone re-fonts the whole app.
+- **Roles.** Every preset uses the `default` role, which falls back to the
+  system font, so `fonts: { default: … }` alone re-fonts the whole app. Any
+  other key is a custom role.
 - **Two spec forms.** A string is a family name, and `fontWeight` passes
   through. Use it for system families and fonts registered natively with
   several weights. A weight map names one face per weight, for fonts loaded as
@@ -234,8 +234,8 @@ const { Button, Text, StylesProvider } = createUI({
   `feedbackFontWeight` and Text's `weight` prop. A `fontWeight` in
   `styleOverrides` bypasses the weight map.
 - **Per-component typeface.** Every text-bearing component has a `font` token
-  (default `'body'`). Point it at another role, e.g.
-  `styles={{ Button: { defaultTokens: { font: 'heading' } } }}`.
+  (default `'default'`). Point it at another role, e.g.
+  `styles={{ Button: { defaultTokens: { font: 'display' } } }}`.
 
 ### Text
 
@@ -264,7 +264,7 @@ import { defineTextStyles, textFactory } from 'rn-cuic';
 
 const textDefinition = defineTextStyles({
     defaultTokens: {
-        font: 'body',
+        font: 'default',
         fontWeight: 400,
         fontSize: 16,
         lineHeight: 24,
@@ -293,7 +293,7 @@ const textDefinition = defineTextStyles({
 
 const { Text, StylesProvider } = createUI({
     theme: 'light',
-    fonts: { body: 'Inter', code: 'JetBrainsMono-Regular' },
+    fonts: { default: 'Inter', code: 'JetBrainsMono-Regular' },
     components: {
         Text: textFactory({
             definition: textDefinition,
@@ -304,7 +304,7 @@ const { Text, StylesProvider } = createUI({
 ```
 
 Custom role names are checked at runtime: a role missing from `fonts` falls
-back to `body` and logs a development-only warning.
+back to `default` and logs a development-only warning.
 
 ## Overriding styles
 

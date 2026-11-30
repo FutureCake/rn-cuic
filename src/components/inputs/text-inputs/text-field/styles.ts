@@ -9,10 +9,10 @@ import { defineTextFieldStyles } from './define-styles';
 /** Default preset: a bordered input with header and feedback text. */
 export const textFieldStyleDefinition = defineTextFieldStyles({
     defaultTokens: {
-        fontSize: fontSizes.l,
-        headerFontSize: fontSizes.l,
-        feedbackFontSize: fontSizes.s,
-        font: 'body',
+        fontSize: fontSizes.descriptorL,
+        headerFontSize: fontSizes.descriptorL,
+        feedbackFontSize: fontSizes.detailL,
+        font: 'default',
         fontWeight: 400,
         headerFontWeight: 400,
         feedbackFontWeight: 400,

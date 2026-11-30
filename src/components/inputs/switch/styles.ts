@@ -29,7 +29,7 @@ const themeColors = {
 export const switchStyleDefinition = defineSwitchStyles({
     defaultTokens: {
         fontSize: 16,
-        font: 'body',
+        font: 'default',
         fontWeight: 400,
         borderWidth: 2,
         radius: 30,

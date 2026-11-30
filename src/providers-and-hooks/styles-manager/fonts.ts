@@ -8,12 +8,10 @@ export type FontStyle = Pick<TextStyle, 'fontFamily' | 'fontWeight'>;
 export type StyleKit = {
     /**
      * Resolves a font role and weight to platform-safe font props. Unset
-     * roles fall back to `body`, then to the system font.
+     * roles fall back to `default`, then to the system font.
      */
     font: (role: FontRole, weight?: FontWeight) => FontStyle;
 };
-
-const BUILT_IN_ROLES: ReadonlySet<string> = new Set(['body', 'heading']);
 
 /** Nearest available weight; ties go to the heavier face. */
 function nearestFace(
@@ -62,14 +60,14 @@ export function createStyleKit(fonts: Fonts = {}): StyleKit {
     return {
         font(role, weight = 400) {
             let spec = fonts[role];
-            if (spec === undefined && role !== 'body') {
-                if (__DEV__ && !BUILT_IN_ROLES.has(role) && !warned.has(role)) {
+            if (spec === undefined && role !== 'default') {
+                if (__DEV__ && !warned.has(role)) {
                     warned.add(role);
                     console.warn(
-                        `Font role "${role}" is not in createUI fonts; using "body".`
+                        `Font role "${role}" is not in createUI fonts; using "default".`
                     );
                 }
-                spec = fonts.body;
+                spec = fonts.default;
             }
             return toFontStyle(spec, weight);
         },
