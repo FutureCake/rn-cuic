@@ -3,6 +3,7 @@ import { buttonFactory } from '../../components/inputs/button';
 import { chipFactory } from '../../components/inputs/chip';
 import { chipsFactory } from '../../components/inputs/chips';
 import { switchFactory } from '../../components/inputs/switch';
+import { otpFieldFactory } from '../../components/inputs/text-inputs/otp';
 import { textAreaFactory } from '../../components/inputs/text-inputs/text-area';
 import { textFieldFactory } from '../../components/inputs/text-inputs/text-field';
 import { toggleFactory } from '../../components/inputs/toggle';
@@ -40,6 +41,7 @@ export const {
     Chips,
     Icon,
     Modal,
+    OTPField,
     ProgressIndicator,
     Surface,
     Switch,
@@ -61,6 +63,7 @@ export const {
         Chips: chipsFactory(),
         Icon: iconFactory(),
         Modal: modalFactory(),
+        OTPField: otpFieldFactory(),
         ProgressIndicator: progressIndicatorFactory(),
         Surface: surfaceFactory(),
         Switch: switchFactory(),
