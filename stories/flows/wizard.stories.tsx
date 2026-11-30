@@ -45,7 +45,8 @@ function WizardNav() {
         <HStack justify="space-between">
             <Button
                 text="Back"
-                variant="secondary"
+                variant="outline"
+                shape="hug"
                 size="s"
                 disabled={isFirst}
                 onPress={back}
@@ -128,11 +129,7 @@ function Summary({ name }: { name: string }) {
     return (
         <>
             <Text variant="title">Hello, {name || 'stranger'}</Text>
-            <Button
-                text="Edit name"
-                variant="secondary"
-                onPress={() => goTo(0)}
-            />
+            <Button text="Edit name" variant="text" onPress={() => goTo(0)} />
         </>
     );
 }

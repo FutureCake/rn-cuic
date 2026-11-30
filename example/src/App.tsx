@@ -160,12 +160,18 @@ function WizardNav() {
         <HStack justify="space-between">
             <Button
                 text="Back"
-                variant="primary"
+                variant="outline"
+                shape="hug"
                 size="s"
                 disabled={isFirst}
                 onPress={back}
             />
-            <Button text={isLast ? 'Finish' : 'Next'} size="s" onPress={next} />
+            <Button
+                text={isLast ? 'Finish' : 'Next'}
+                shape="hug"
+                size="s"
+                onPress={next}
+            />
         </HStack>
     );
 }
@@ -302,10 +308,10 @@ function Showcase() {
                             /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)
                                 ? { valid: true }
                                 : {
-                                    valid: false,
-                                    variant: 'error',
-                                    message: 'Enter a valid email address.',
-                                },
+                                      valid: false,
+                                      variant: 'error',
+                                      message: 'Enter a valid email address.',
+                                  },
                     }}
                 />
 

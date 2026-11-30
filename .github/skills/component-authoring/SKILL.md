@@ -112,8 +112,8 @@ Rules:
   props, not variants. Static primitives render plain RN elements (no
   Reanimated) and still get a story + example-app demo, but are NOT added to
   `stories/helpers/ui.ts` or any `createUI` call. They ARE re-exported from
-  the pre-cooked family ([src/pre-cooked/amitges.ts](../../../src/pre-cooked/amitges.ts))
-  with an `export * from '../components/layouts/<component>';` line.
+  the pre-cooked family ([src/pre-cooked/amitges/index.ts](../../../src/pre-cooked/amitges/index.ts))
+  with an `export * from '../../components/layouts/<component>';` line.
 
 ## Implementation requirements
 
@@ -198,7 +198,7 @@ Rules:
    → `lib/typescript/src/…/index.d.ts`, `default` → `lib/module/…/index.js`).
 5. `src/components/<category>/index.ts` if the category has a barrel
    (currently only `visuals/`).
-6. [src/pre-cooked/amitges.ts](../../../src/pre-cooked/amitges.ts) — the
+6. [src/pre-cooked/amitges/index.ts](../../../src/pre-cooked/amitges/index.ts) — the
    zero-setup family consumers import as `rn-cuic/amitges` (no `createUI`
    call on their side). Import `<component>Factory` from its component
    barrel, add `<Component>: <component>Factory()` (preset, no config) to the
