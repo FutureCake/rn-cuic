@@ -50,6 +50,9 @@
             "rn-cuic/switch": [
                 "./src/components/inputs/switch/index"
             ],
+            "rn-cuic/otp": [
+                "./src/components/inputs/text-inputs/otp/index"
+            ],
             "rn-cuic/text-area": [
                 "./src/components/inputs/text-inputs/text-area/index"
             ],

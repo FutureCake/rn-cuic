@@ -34,13 +34,15 @@ function SteppingDemo(args: ProgressIndicatorProps) {
             <HStack spacing={12}>
                 <Button
                     text="Back"
-                    variant="secondary"
+                    variant="outline"
+                    shape="hug"
                     size="s"
                     disabled={step === 0}
                     onPress={() => setStep(step - 1)}
                 />
                 <Button
                     text="Next"
+                    shape="hug"
                     size="s"
                     disabled={step === args.steps - 1}
                     onPress={() => setStep(step + 1)}

@@ -54,13 +54,13 @@ export type ChipsTokens = {
     headerFontWeight: FontWeight;
     feedbackFontWeight: FontWeight;
     /** Space between chips on a line. */
-    gap: number;
-    /** Space between wrapped lines. */
-    rowGap: number;
+    contentGap: number;
     /** Space between the header, chips and feedback. */
     sectionGap: number;
     headerColor: ColorValue;
     feedbackColor: ColorValue;
+    /** Header and feedback opacity; used for disabled feedback. Chips fade themselves. */
+    opacity: number;
 };
 
 export type ChipsInfluences<

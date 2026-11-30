@@ -1,21 +1,20 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { createUI } from 'rn-cuic/core';
-import { useWizard, wizardFactory } from '../../src/components/flows/wizard';
 import {
-    buttonFactory,
-    buttonStyleDefinition,
-    defineButtonStyles,
-} from '../../src/components/inputs/button';
+    SafeAreaProvider,
+    useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import { useWizard, wizardFactory } from '../../src/components/flows/wizard';
+import { buttonFactory } from '../../src/components/inputs/button';
 import { chipFactory } from '../../src/components/inputs/chip';
 import { chipsFactory } from '../../src/components/inputs/chips';
 import { switchFactory } from '../../src/components/inputs/switch';
+import { otpFieldFactory } from '../../src/components/inputs/text-inputs/otp';
 import { textAreaFactory } from '../../src/components/inputs/text-inputs/text-area';
 import { textFieldFactory } from '../../src/components/inputs/text-inputs/text-field';
 import { toggleFactory } from '../../src/components/inputs/toggle';
-import { Box } from '../../src/components/layouts/box';
 import { HStack, VStack } from '../../src/components/layouts/stacks';
 import { bottomSheetFactory } from '../../src/components/overlays/bottom-sheet';
 import { modalFactory } from '../../src/components/overlays/modal';
@@ -26,70 +25,7 @@ import {
     defineTextStyles,
     textFactory,
 } from '../../src/components/visuals/text';
-
-const brand = {
-    light: { main: '#4f46e5', pressed: '#3730a3', on: '#ffffff' },
-    dark: { main: '#818cf8', pressed: '#a5b4fc', on: '#1e1b4b' },
-} as const;
-
-/** Preset button reskinned: indigo brand colors and a fully rounded shape. */
-const customButtonDefinition = defineButtonStyles({
-    defaultTokens: {
-        ...buttonStyleDefinition.defaultTokens,
-        radius: 999,
-        bgColor: brand.light.main,
-        textColor: brand.light.on,
-        iconColor: brand.light.on,
-    },
-    influenceResolvers: {
-        theme: {
-            light: {
-                bgColor: brand.light.main,
-                textColor: brand.light.on,
-                iconColor: brand.light.on,
-            },
-            dark: {
-                bgColor: brand.dark.main,
-                textColor: brand.dark.on,
-                iconColor: brand.dark.on,
-            },
-        },
-        variant: {
-            primary: {},
-            secondary: ({ theme }) => ({
-                bgColor: 'transparent',
-                textColor: brand[theme].main,
-                iconColor: brand[theme].main,
-            }),
-            tertiary: ({ theme }) => ({
-                bgColor: 'transparent',
-                textColor: brand[theme].main,
-                iconColor: brand[theme].main,
-            }),
-        },
-        size: {
-            s: { paddingX: 16, paddingY: 8, fontSize: 15, iconSize: 18 },
-            l: { paddingX: 24, paddingY: 14, fontSize: 20, iconSize: 24 },
-            xl: { paddingX: 32, paddingY: 18, fontSize: 24, iconSize: 28 },
-        },
-    },
-    stateResolvers: {
-        pressed: ({ theme, variant }) =>
-            variant === 'primary'
-                ? { bgColor: brand[theme].pressed }
-                : {
-                      textColor: brand[theme].pressed,
-                      iconColor: brand[theme].pressed,
-                  },
-        disabled: {
-            bgColor: '#c7d2fe',
-            textColor: '#eef2ff',
-            iconColor: '#eef2ff',
-        },
-    },
-    slotStyles: buttonStyleDefinition.slotStyles,
-    transition: buttonStyleDefinition.transition,
-});
+import { createUI } from '../../src/core';
 
 const typePalette = {
     light: { text: '#222222', muted: '#6B6B70' },
@@ -102,7 +38,7 @@ const typePalette = {
  */
 const customTextDefinition = defineTextStyles({
     defaultTokens: {
-        font: 'body',
+        font: 'default',
         fontWeight: 400,
         fontSize: 16,
         lineHeight: 24,
@@ -116,7 +52,6 @@ const customTextDefinition = defineTextStyles({
         },
         variant: {
             title: {
-                font: 'heading',
                 fontWeight: 700,
                 fontSize: 28,
                 lineHeight: 34,
@@ -149,7 +84,7 @@ const customTextDefinition = defineTextStyles({
     },
     transition: {
         transitionProperty: ['color', 'fontSize', 'lineHeight'],
-        transitionDuration: 150,
+        transitionDuration: 499,
     },
 });
 
@@ -164,6 +99,7 @@ const {
     Chips,
     Icon,
     Modal,
+    OTPField,
     ProgressIndicator,
     Surface,
     Text,
@@ -178,29 +114,26 @@ const {
     theme: 'light',
     // iOS-bundled faces, so the example needs no font assets. Apps load their
     // own fonts (e.g. expo-font) and pass the registered names here.
-    fonts: {
-        // One face per weight: weights resolve to the nearest face.
-        body: {
-            400: 'AvenirNext-Regular',
-            500: 'AvenirNext-Medium',
-            600: 'AvenirNext-DemiBold',
-            700: 'AvenirNext-Bold',
-        },
-        // A natively registered family: fontWeight passes through.
-        heading: 'Georgia',
-        // A custom role, used by the Text `code` variant.
-        code: 'Menlo',
-    },
+    // fonts: {
+    //     // One face per weight: weights resolve to the nearest face.
+    //     default: {
+    //         400: 'AvenirNext-Regular',
+    //         500: 'AvenirNext-Medium',
+    //         600: 'AvenirNext-DemiBold',
+    //         700: 'AvenirNext-Bold',
+    //     },
+    //     // A custom role, used by the Text `code` variant. A natively
+    //     // registered family: fontWeight passes through.
+    //     code: 'Menlo',
+    // },
     components: {
         BottomSheet: bottomSheetFactory(),
-        Button: buttonFactory({
-            definition: customButtonDefinition,
-            defaults: { variant: 'tertiary', size: 'l' },
-        }),
+        Button: buttonFactory(),
         Chip: chipFactory(),
         Chips: chipsFactory(),
         Icon: iconFactory(),
         Modal: modalFactory(),
+        OTPField: otpFieldFactory(),
         ProgressIndicator: progressIndicatorFactory(),
         Surface: surfaceFactory(),
         Text: textFactory({
@@ -228,12 +161,18 @@ function WizardNav() {
         <HStack justify="space-between">
             <Button
                 text="Back"
-                variant="primary"
+                variant="outline"
+                shape="hug"
                 size="s"
                 disabled={isFirst}
                 onPress={back}
             />
-            <Button text={isLast ? 'Finish' : 'Next'} size="s" onPress={next} />
+            <Button
+                text={isLast ? 'Finish' : 'Next'}
+                shape="hug"
+                size="s"
+                onPress={next}
+            />
         </HStack>
     );
 }
@@ -256,17 +195,20 @@ const weights = ['regular', 'medium', 'semibold', 'bold'] as const;
 
 export default function App() {
     return (
-        <GestureHandlerRootView style={styles.root}>
-            <KeyboardProvider>
-                <StylesProvider>
-                    <Showcase />
-                </StylesProvider>
-            </KeyboardProvider>
-        </GestureHandlerRootView>
+        <SafeAreaProvider>
+            <GestureHandlerRootView style={styles.root}>
+                <KeyboardProvider>
+                    <StylesProvider>
+                        <Showcase />
+                    </StylesProvider>
+                </KeyboardProvider>
+            </GestureHandlerRootView>
+        </SafeAreaProvider>
     );
 }
 
 function Showcase() {
+    const { top } = useSafeAreaInsets();
     const { theme, setTheme } = useTheme();
     const dark = theme === 'dark';
 
@@ -274,27 +216,32 @@ function Showcase() {
     const [selectedTopics, setSelectedTopics] = useState(['News']);
     const [email, setEmail] = useState('');
     const [message, setMessage] = useState('');
+    const [code, setCode] = useState('');
     const [sheetOpen, setSheetOpen] = useState(true);
     const [modalOpen, setModalOpen] = useState(false);
+    const [uselessToggleActive, setUselessToggleActive] = useState(false);
 
     return (
-        <View
-            style={[
-                styles.screen,
-                { backgroundColor: dark ? '#111111' : '#ffffff' },
-            ]}
-        >
+        <Surface variant="neutral" style={styles.screen}>
             <ScrollView
                 style={styles.screen}
-                contentContainerStyle={styles.container}
+                contentContainerStyle={[styles.container, { paddingTop: top }]}
             >
-                <View style={styles.row}>
-                    <Text>Dark theme</Text>
+                <VStack padding={8} spacing={8} style={styles.row}>
+                    <HStack spacing={8}>
+                        <Text>Dark theme</Text>
+                        <Toggle
+                            active={dark}
+                            onChange={(next) =>
+                                setTheme(next ? 'dark' : 'light')
+                            }
+                        />
+                    </HStack>
                     <Toggle
-                        active={dark}
-                        onChange={(next) => setTheme(next ? 'dark' : 'light')}
+                        active={uselessToggleActive}
+                        onChange={setUselessToggleActive}
                     />
-                </View>
+                </VStack>
 
                 <VStack spacing={8}>
                     <Text variant="title">Typography</Text>
@@ -331,8 +278,22 @@ function Showcase() {
                     onChange={(next) => setSelectedTopics(next)}
                 >
                     {topics.map((topic) => (
-                        <Chip key={topic} value={topic} text={topic} />
+                        <Chip
+                            variant="square"
+                            size="s"
+                            key={topic}
+                            value={topic}
+                            text={topic}
+                        />
                     ))}
+                    <Chip
+                        variant="square"
+                        size="xl"
+                        value="with icons"
+                        text="AAA"
+                        onClose={() => {}}
+                        icon={require('../assets/cup.png')}
+                    />
                 </Chips>
 
                 <TextField
@@ -340,6 +301,8 @@ function Showcase() {
                     placeholder="you@example.com"
                     value={email}
                     onChangeText={setEmail}
+                    autoCapitalize="none"
+
                     feedback="We never share your email."
                     validation={{
                         showFeedbackOn: 'blur',
@@ -359,9 +322,29 @@ function Showcase() {
                     placeholder="Anything you want to add?"
                     value={message}
                     onChangeText={setMessage}
+
                     numLines={3}
                     maxLines={8}
                     feedback="Grows with your message, up to 8 lines."
+                />
+
+                <OTPField
+                    header="Verification code"
+                    length={5}
+                    value={code}
+                    onChangeText={setCode}
+                    feedback="Enter the 6-digit code we sent you."
+                    validation={{
+                        showFeedbackOn: 'change',
+                        validator: (text) =>
+                            text.length < 6 || text === '424242'
+                                ? { valid: true }
+                                : {
+                                      valid: false,
+                                      variant: 'error',
+                                      message: 'Wrong code (try 424242).',
+                                  },
+                    }}
                 />
 
                 <HStack align="center" justify="space-between">
@@ -369,15 +352,10 @@ function Showcase() {
                         <Icon
                             key={size}
                             size={size}
-                            source={require('../assets/android-icon-monochrome.png')}
+                            source={require('../assets/cup.png')}
                         />
                     ))}
                 </HStack>
-
-                <Box padding={{ x: 24, top: 8, bottom: 16 }} style={styles.box}>
-                    {/* Fixed light fill: pin the text to the light palette. */}
-                    <Text theme="light">Box with x + top/bottom padding</Text>
-                </Box>
 
                 <HStack spacing={12}>
                     {(['framed', 'contained', 'neutral'] as const).map(
@@ -409,11 +387,16 @@ function Showcase() {
 
                 <VStack spacing={16}>
                     <Button
-                        text="Open bottom sheet"
+                        icon={require('../assets/cup.png')}
+                        variant="solid"
+                        shape="hug"
+                        size="xl"
+                        // text="Open"
                         onPress={() => setSheetOpen(true)}
                     />
 
                     <Button
+                        size="l"
                         text="Open modal"
                         onPress={() => setModalOpen(true)}
                     />
@@ -445,7 +428,7 @@ function Showcase() {
                     <Button text="Done" onPress={() => setModalOpen(false)} />
                 </Modal>
             )}
-        </View>
+        </Surface>
     );
 }
 
@@ -460,6 +443,7 @@ const styles = StyleSheet.create({
         flexGrow: 1,
         justifyContent: 'center',
         padding: 24,
+        paddingBottom: 100,
         gap: 24,
     },
     row: {

@@ -8,6 +8,14 @@ export type TextFieldInputProps = {
 };
 
 export function TextFieldInput({ style }: TextFieldInputProps) {
-    const { styles, inputProps } = useSlotContext('TextField.Input');
-    return <AnimatedTextInput {...inputProps} style={[styles.input, style]} />;
+    const { styles, tokens, inputProps } = useSlotContext('TextField.Input');
+    return (
+        <AnimatedTextInput
+            selectionColor={tokens.textColor}
+            lineBreakModeIOS="tail"
+            cursorColor={tokens.textColor}
+            {...inputProps}
+            style={[styles.input, style]}
+        />
+    );
 }

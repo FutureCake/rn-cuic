@@ -1,41 +1,5 @@
+import { colors } from '../../../pre-cooked/amitges/style-consts';
 import { defineToggleStyles } from './define-styles';
-
-const themeColors = {
-    light: {
-        default: {
-            bgColor: '#FFF',
-            borderColor: '#b6b6b6',
-            indicatorColor: '#000',
-        },
-        active: {
-            bgColor: '#000',
-            borderColor: '#b6b6b6',
-            indicatorColor: '#FFF',
-        },
-        disabled: {
-            bgColor: '#ddd',
-            borderColor: '#ddd',
-            indicatorColor: '#6f6f6f',
-        },
-    },
-    dark: {
-        default: {
-            bgColor: '#1b1b1b',
-            borderColor: '#505050',
-            indicatorColor: '#FFF',
-        },
-        active: {
-            bgColor: '#FFF',
-            borderColor: '#505050',
-            indicatorColor: '#000',
-        },
-        disabled: {
-            bgColor: '#505050',
-            borderColor: '#505050',
-            indicatorColor: '#adadad',
-        },
-    },
-} as const;
 
 /**
  * Default preset: a complete, usable switch out of the box.
@@ -51,22 +15,33 @@ export const toggleStyleDefinition = defineToggleStyles({
         radius: 18,
         indicatorSize: 22,
         indicatorOffset: 0,
-        ...themeColors.light.default,
+        bgColor: colors.gray_1000,
+        borderColor: colors.gray_000,
+        indicatorColor: colors.gray_000,
+        opacity: 1,
     },
     influenceResolvers: {
         theme: {
-            light: themeColors.light.default,
-            dark: themeColors.dark.default,
+            light: {},
+            dark: {
+                bgColor: colors.gray_000,
+                borderColor: colors.gray_1000,
+                indicatorColor: colors.gray_1000,
+            },
         },
     },
     stateResolvers: {
         // Travel = width - indicatorSize - 2 * (borderWidth + padding).
         active: ({ theme }) => ({
-            ...themeColors[theme].active,
-            indicatorOffset: 24,
+            bgColor: theme === 'dark' ? colors.gray_1000 : colors.gray_000,
+            indicatorColor:
+                theme === 'dark' ? colors.gray_000 : colors.gray_1000,
+            indicatorOffset: theme === 'dark' ? 21 : 22,
+            indicatorSize: theme === 'dark' ? 27 : 25,
         }),
-        // Declared after active: disabled colors win, the offset remains.
-        disabled: ({ theme }) => themeColors[theme].disabled,
+        disabled: {
+            opacity: 0.2,
+        },
     },
     slotStyles: {
         container: (tokens) => ({
@@ -79,6 +54,7 @@ export const toggleStyleDefinition = defineToggleStyles({
             backgroundColor: tokens.bgColor,
             justifyContent: 'center',
             overflow: 'hidden',
+            opacity: tokens.opacity,
         }),
         indicator: (tokens) => ({
             width: tokens.indicatorSize,

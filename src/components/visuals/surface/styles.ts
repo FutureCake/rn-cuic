@@ -1,19 +1,5 @@
+import { colors, radii } from '../../../pre-cooked/amitges/style-consts';
 import { defineSurfaceStyles } from './define-styles';
-
-const palette = {
-    light: {
-        page: '#FFFFFF',
-        tint: '#F2F2F5',
-        border: '#D9D9DE',
-        shadow: 'rgba(0, 0, 0, 0.12)',
-    },
-    dark: {
-        page: '#121212',
-        tint: '#1E1E22',
-        border: '#3A3A40',
-        shadow: 'rgba(0, 0, 0, 0.5)',
-    },
-};
 
 /**
  * Default preset. Variant picks fill and border per theme; elevation layers a
@@ -21,41 +7,50 @@ const palette = {
  */
 export const surfaceStyleDefinition = defineSurfaceStyles({
     defaultTokens: {
-        surfaceColor: palette.light.page,
+        surfaceColor: colors.gray_900,
         borderColor: 'transparent',
         borderWidth: 0,
-        borderRadius: 12,
+        borderRadius: 0,
         shadow: 'none',
     },
     influenceResolvers: {
+        theme: {
+            light: {
+                surfaceColor: colors.gray_900,
+            },
+            dark: {
+                surfaceColor: colors.gray_100,
+            },
+        },
         variant: {
             framed: ({ theme }) => ({
-                surfaceColor: palette[theme].page,
-                borderColor: palette[theme].border,
-                borderWidth: 1,
+                borderColor:
+                    theme === 'light' ? colors.gray_000 : colors.gray_1000,
+                borderWidth: 2,
+                borderRadius: radii.l,
             }),
-            contained: ({ theme }) => ({
-                surfaceColor: palette[theme].tint,
-            }),
-            neutral: ({ theme }) => ({
-                surfaceColor: palette[theme].page,
-            }),
+            contained: {
+                borderRadius: radii.l,
+            },
+            neutral: {},
         },
         elevation: {
-            ground: {},
+            ground: ({ theme }) => ({
+                surfaceColor:
+                    theme === 'light' ? colors.gray_1000 : colors.gray_000,
+            }),
             first: ({ theme }) => ({
-                shadow: `0px 1px 3px ${palette[theme].shadow}`,
+                surfaceColor:
+                    theme === 'light' ? colors.gray_900 : colors.gray_100,
             }),
             second: ({ theme }) => ({
-                shadow: `0px 4px 10px ${palette[theme].shadow}`,
+                surfaceColor:
+                    theme === 'light' ? colors.gray_800 : colors.gray_200,
             }),
             third: ({ theme }) => ({
-                shadow: `0px 10px 24px ${palette[theme].shadow}`,
+                surfaceColor:
+                    theme === 'light' ? colors.gray_700 : colors.gray_300,
             }),
-        },
-        theme: {
-            light: {},
-            dark: {},
         },
     },
     stateResolvers: {},
@@ -68,5 +63,5 @@ export const surfaceStyleDefinition = defineSurfaceStyles({
             boxShadow: tokens.shadow,
         }),
     },
-    transition: { transitionProperty: 'all', transitionDuration: 150 },
+    transition: { transitionProperty: 'all', transitionDuration: 499 },
 });

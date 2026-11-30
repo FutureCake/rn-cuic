@@ -1,13 +1,18 @@
+import {
+    colors,
+    radii,
+    spacings,
+} from '../../../pre-cooked/amitges/style-consts';
 import { defineProgressIndicatorStyles } from './define-styles';
 
 const themeColors = {
     light: {
-        dotColor: '#DDDDDD',
-        activeDotColor: '#000000',
+        dotColor: colors.gray_800,
+        activeDotColor: colors.gray_000,
     },
     dark: {
-        dotColor: '#4D4D4D',
-        activeDotColor: '#FFFFFF',
+        dotColor: colors.gray_300,
+        activeDotColor: colors.gray_1000,
     },
 } as const;
 
@@ -18,9 +23,9 @@ const themeColors = {
  */
 export const progressIndicatorStyleDefinition = defineProgressIndicatorStyles({
     defaultTokens: {
-        dotSize: 8,
-        activeDotWidth: 24,
-        gap: 8,
+        dotSize: spacings.s8,
+        activeDotWidth: spacings.s24,
+        gap: spacings.s8,
         ...themeColors.light,
     },
     influenceResolvers: {
@@ -39,7 +44,7 @@ export const progressIndicatorStyleDefinition = defineProgressIndicatorStyles({
         dot: (tokens) => ({
             width: tokens.dotSize,
             height: tokens.dotSize,
-            borderRadius: 9999,
+            borderRadius: radii.round,
             backgroundColor: tokens.dotColor,
         }),
         activeDot: (tokens) => ({

@@ -20,9 +20,20 @@ import type {
     ThemeMode,
 } from '../../../shared/types';
 
-export type ChipSize = Extract<SizeScale, 's' | 'm' | 'l'>;
+/**
+ * Corners: `square` keeps a modest radius, `pill` is fully rounded.
+ */
+export type ChipVariant = 'square' | 'pill';
+export type ChipSize = Extract<SizeScale, 's' | 'm' | 'l' | 'xl'>;
 /** Declaration order is precedence: disabled wins over pressed over selected. */
 export type ChipStates = 'selected' | 'pressed' | 'disabled';
+/**
+ * Content flags derived from what the chip renders: `hasIcon` for a visible
+ * shorthand `icon` or a `Chip.Icon` child, `hasText` for a `text` prop or a
+ * `Chip.Text` child, `hasClose` for an `onClose` affordance or a `Chip.Close`
+ * child. Icon-only is `hasIcon` with `{ hasText: false, hasClose: false }`.
+ */
+export type ChipStructure = 'hasIcon' | 'hasText' | 'hasClose';
 
 export type ChipSlotStyles = {
     container: ViewStyle;
@@ -49,37 +60,48 @@ export type ChipTokens = {
     borderColor: ColorValue;
     iconColor: ColorValue;
     closeColor: ColorValue;
+    /** Container scale transform; used for pressed feedback. */
+    scale: number;
+    /** Container opacity; used for disabled feedback. */
+    opacity: number;
 };
 
 export type ChipInfluences<
+    Variant extends string = ChipVariant,
     Size extends string = ChipSize,
     Theme extends string = ThemeMode,
-> = { size: Size; theme: Theme };
+> = { variant: Variant; size: Size; theme: Theme };
 
 export type ChipStyleDefinition<
+    Variant extends string = ChipVariant,
     Size extends string = ChipSize,
     Theme extends string = ThemeMode,
 > = StyleDefinition<
-    ChipInfluences<Size, Theme>,
+    ChipInfluences<Variant, Size, Theme>,
     ChipTokens,
     ChipStates,
-    ChipSlotStyles
+    ChipSlotStyles,
+    ChipStructure
 >;
 
 /** Supplied by createUI: configured defaults plus instance-bound hooks. */
 export type ChipBuilderOptions<
+    Variant extends string = ChipVariant,
     Size extends string = ChipSize,
     Theme extends string = ThemeMode,
 > = {
-    defaults: { size: Size };
+    defaults: { variant: Variant; size: Size };
     useStyles: (
-        options: ResolveComponentOptions<ChipStyleDefinition<Size, Theme>>
-    ) => ResolvedComponentResult<ChipStyleDefinition<Size, Theme>>;
+        options: ResolveComponentOptions<
+            ChipStyleDefinition<Variant, Size, Theme>
+        >
+    ) => ResolvedComponentResult<ChipStyleDefinition<Variant, Size, Theme>>;
     /** Read-only ambient theme; components consume it but never set it. */
     useTheme: () => { theme: Theme };
 };
 
 export type ChipProps<
+    Variant extends string = ChipVariant,
     Size extends string = ChipSize,
     Theme extends string = ThemeMode,
     Value = unknown,
@@ -89,6 +111,7 @@ export type ChipProps<
      * not provided. Inside a Chips group it is also the chip's identity.
      */
     value?: Value;
+    variant?: Variant;
     size?: Size;
     /** Overrides the ambient theme from StylesProvider for this instance. */
     theme?: Theme;

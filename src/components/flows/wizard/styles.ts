@@ -1,3 +1,4 @@
+import { spacings } from '../../../pre-cooked/amitges/style-consts';
 import { defineWizardStyles } from './define-styles';
 
 /**
@@ -8,7 +9,7 @@ import { defineWizardStyles } from './define-styles';
  */
 export const wizardStyleDefinition = defineWizardStyles({
     defaultTokens: {
-        gap: 16,
+        gap: spacings.s16,
     },
     influenceResolvers: {
         theme: {

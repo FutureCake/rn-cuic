@@ -1,76 +1,21 @@
+import {
+    colors,
+    fontSizes,
+    radii,
+    spacings,
+} from '../../../pre-cooked/amitges/style-consts';
 import { defineChipStyles } from './define-styles';
 
-const themeColors = {
-    light: {
-        default: {
-            bgColor: 'transparent',
-            borderColor: '#c9c9c9',
-            textColor: '#222',
-            iconColor: '#222',
-            closeColor: '#666',
-        },
-        selected: {
-            bgColor: '#222',
-            borderColor: '#222',
-            textColor: '#FFF',
-            iconColor: '#FFF',
-            closeColor: '#FFF',
-        },
-        pressed: {
-            bgColor: '#444',
-            borderColor: '#444',
-            textColor: '#FFF',
-            iconColor: '#FFF',
-            closeColor: '#FFF',
-        },
-        disabled: {
-            bgColor: 'transparent',
-            borderColor: '#e3e3e3',
-            textColor: '#b5b5b5',
-            iconColor: '#b5b5b5',
-            closeColor: '#b5b5b5',
-        },
-    },
-    dark: {
-        default: {
-            bgColor: 'transparent',
-            borderColor: '#5a5a5a',
-            textColor: '#e3e3e3',
-            iconColor: '#e3e3e3',
-            closeColor: '#adadad',
-        },
-        selected: {
-            bgColor: '#e3e3e3',
-            borderColor: '#e3e3e3',
-            textColor: '#000',
-            iconColor: '#000',
-            closeColor: '#000',
-        },
-        pressed: {
-            bgColor: '#aaa',
-            borderColor: '#aaa',
-            textColor: '#000',
-            iconColor: '#000',
-            closeColor: '#000',
-        },
-        disabled: {
-            bgColor: 'transparent',
-            borderColor: '#404040',
-            textColor: '#6a6a6a',
-            iconColor: '#6a6a6a',
-            closeColor: '#6a6a6a',
-        },
-    },
-} as const;
-
 /**
- * Default preset: an outlined pill that fills when selected.
+ * Default preset: an outlined chip that fills when selected; `pill` is fully
+ * rounded, `square` keeps a modest radius. Icon-only chips get equal padding
+ * on every side so they render as a circle (pill) or square.
  * Every size supplies its full scale; fonts default to the platform system font.
  */
 export const chipStyleDefinition = defineChipStyles({
     defaultTokens: {
         fontSize: 15,
-        font: 'body',
+        font: 'default',
         fontWeight: 400,
         paddingX: 12,
         paddingY: 6,
@@ -79,42 +24,104 @@ export const chipStyleDefinition = defineChipStyles({
         closeSize: 16,
         radius: 999,
         borderWidth: 1,
-        ...themeColors.light.default,
+        bgColor: 'transparent',
+        textColor: colors.gray_000,
+        borderColor: colors.gray_000,
+        iconColor: colors.gray_000,
+        closeColor: colors.gray_000,
+        scale: 1,
+        opacity: 1,
     },
     influenceResolvers: {
+        variant: {
+            square: { radius: radii.m },
+            pill: { radius: radii.round },
+        },
         theme: {
-            light: themeColors.light.default,
-            dark: themeColors.dark.default,
+            light: {
+                borderColor: colors.gray_000,
+                textColor: colors.gray_000,
+                iconColor: colors.gray_000,
+                closeColor: colors.gray_000,
+            },
+            dark: {
+                borderColor: colors.gray_1000,
+                textColor: colors.gray_1000,
+                iconColor: colors.gray_1000,
+                closeColor: colors.gray_1000,
+            },
         },
         size: {
             s: {
-                paddingX: 10,
-                paddingY: 4,
-                fontSize: 13,
-                gap: 4,
-                iconSize: 14,
-                closeSize: 14,
+                paddingX: spacings.s12,
+                paddingY: spacings.s4,
+                fontSize: fontSizes.descriptorS,
+                gap: spacings.s4,
+                iconSize: fontSizes.descriptorS,
+                closeSize: fontSizes.detailL,
             },
-            m: {},
+            m: {
+                paddingX: spacings.s16,
+                paddingY: spacings.s6,
+                fontSize: fontSizes.descriptorL,
+                gap: spacings.s6,
+                iconSize: fontSizes.descriptorL,
+                closeSize: fontSizes.descriptorM,
+            },
             l: {
-                paddingX: 16,
-                paddingY: 8,
-                fontSize: 17,
-                gap: 8,
-                iconSize: 20,
-                closeSize: 18,
+                paddingX: spacings.s20,
+                paddingY: spacings.s8,
+                fontSize: fontSizes.primary,
+                gap: spacings.s8,
+                iconSize: fontSizes.primary,
+                closeSize: fontSizes.descriptorL,
+            },
+            xl: {
+                paddingX: spacings.s20,
+                paddingY: spacings.s8,
+                fontSize: fontSizes.standaloneM,
+                gap: spacings.s8,
+                iconSize: fontSizes.standaloneM,
+                closeSize: fontSizes.primary,
             },
         },
     },
+    structureResolvers: {
+        hasIcon: ({ size }, { hasText, hasClose }) => {
+            if (hasText || hasClose) return {};
+
+            switch (size) {
+                case 'xl':
+                    return { paddingX: spacings.s12, paddingY: spacings.s12 };
+                case 'l':
+                    return { paddingX: spacings.s8, paddingY: spacings.s8 };
+                case 'm':
+                    return { paddingX: spacings.s6, paddingY: spacings.s6 };
+                case 's':
+                default:
+                    return { paddingX: spacings.s4, paddingY: spacings.s4 };
+            }
+        },
+    },
     stateResolvers: {
-        selected: ({ theme }) => themeColors[theme].selected,
-        pressed: ({ theme }) => themeColors[theme].pressed,
-        disabled: ({ theme }) => themeColors[theme].disabled,
+        selected: ({ theme }) => ({
+            textColor: theme === 'light' ? colors.gray_1000 : colors.gray_000,
+            iconColor: theme === 'light' ? colors.gray_1000 : colors.gray_1000,
+            closeColor: theme === 'light' ? colors.gray_1000 : colors.gray_1000,
+            bgColor: theme === 'light' ? colors.gray_000 : colors.gray_1000,
+        }),
+        pressed: {
+            scale: 1.02,
+        },
+        disabled: {
+            opacity: 0.2,
+        },
     },
     slotStyles: {
         container: (tokens) => ({
             flexDirection: 'row',
             alignItems: 'center',
+            justifyContent: 'center',
             alignSelf: 'flex-start',
             gap: tokens.gap,
             paddingHorizontal: tokens.paddingX,
@@ -123,6 +130,8 @@ export const chipStyleDefinition = defineChipStyles({
             borderWidth: tokens.borderWidth,
             borderColor: tokens.borderColor,
             backgroundColor: tokens.bgColor,
+            transform: [{ scale: tokens.scale }],
+            opacity: tokens.opacity,
         }),
         text: (tokens, { font }) => ({
             ...font(tokens.font, tokens.fontWeight),
@@ -141,5 +150,5 @@ export const chipStyleDefinition = defineChipStyles({
             color: tokens.closeColor,
         }),
     },
-    transition: { transitionProperty: 'all', transitionDuration: 150 },
+    transition: { transitionProperty: 'all', transitionDuration: 499 },
 });

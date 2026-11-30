@@ -44,6 +44,8 @@ export type SwitchTokens = {
     textColor: ColorValue;
     /** Text color of the option behind the indicator. */
     activeTextColor: ColorValue;
+    /** Container opacity; used for disabled feedback. */
+    opacity: number;
 };
 
 export type SwitchInfluences<Theme extends string = ThemeMode> = {

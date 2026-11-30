@@ -23,11 +23,11 @@ import type {
 
 /**
  * The Chip props the group reads and injects. Derived from ChipProps so a
- * renamed Chip prop fails to compile here; Size/Theme widen to `string`
+ * renamed Chip prop fails to compile here; Variant/Size/Theme widen to `string`
  * because the group cannot know the app's configured unions.
  */
 type ControlledChipProps = Pick<
-    ChipProps<string, string>,
+    ChipProps<string, string, string>,
     | 'value'
     | 'text'
     | 'size'

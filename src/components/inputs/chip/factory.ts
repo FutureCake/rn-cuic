@@ -3,7 +3,7 @@ import type { StyleDefinitionShape } from '../../../providers-and-hooks/styles-m
 import type { ThemeMode } from '../../../shared/types';
 import { createChip } from './create-chip';
 import { chipStyleDefinition } from './styles';
-import type { ChipSize, ChipStyleDefinition } from './types';
+import type { ChipSize, ChipStyleDefinition, ChipVariant } from './types';
 
 /**
  * Chip entry for core createUI. Call with no config for the preset
@@ -11,34 +11,35 @@ import type { ChipSize, ChipStyleDefinition } from './types';
  */
 export function chipFactory(config?: {
     definition?: undefined;
-    defaults?: { size: ChipSize };
+    defaults?: { variant: ChipVariant; size: ChipSize };
 }): UIComponentDescriptor<
     typeof chipStyleDefinition,
     ThemeMode,
-    ReturnType<typeof createChip<ChipSize, ThemeMode>>
+    ReturnType<typeof createChip<ChipVariant, ChipSize, ThemeMode>>
 >;
 export function chipFactory<
+    Variant extends string,
     Sizes extends string,
     Theme extends string,
 >(config: {
-    definition: ChipStyleDefinition<Sizes, Theme>;
-    defaults: NoInfer<{ size: Sizes }>;
+    definition: ChipStyleDefinition<Variant, Sizes, Theme>;
+    defaults: NoInfer<{ variant: Variant; size: Sizes }>;
 }): UIComponentDescriptor<
-    ChipStyleDefinition<Sizes, Theme>,
+    ChipStyleDefinition<Variant, Sizes, Theme>,
     Theme,
-    ReturnType<typeof createChip<Sizes, Theme>>
+    ReturnType<typeof createChip<Variant, Sizes, Theme>>
 >;
 export function chipFactory(config?: {
-    definition?: ChipStyleDefinition<string, string>;
-    defaults?: { size: string };
+    definition?: ChipStyleDefinition<string, string, string>;
+    defaults?: { variant: string; size: string };
 }): UIComponentDescriptor<StyleDefinitionShape, ThemeMode, unknown> {
     const definition: StyleDefinitionShape =
         config?.definition ?? chipStyleDefinition;
-    const defaults = config?.defaults ?? { size: 'm' };
+    const defaults = config?.defaults ?? { variant: 'pill', size: 'm' };
     return {
         definition,
         build: ({ useStyles, useTheme }) =>
-            createChip<string, string>({
+            createChip<string, string, string>({
                 defaults,
                 useStyles: function useChipStyles(options) {
                     return useStyles(options as never);

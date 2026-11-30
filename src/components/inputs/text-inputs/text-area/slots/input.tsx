@@ -8,10 +8,12 @@ export type TextAreaInputProps = {
 };
 
 export function TextAreaInput({ style }: TextAreaInputProps) {
-    const { styles, inputProps, inputHeight } =
+    const { styles, tokens, inputProps, inputHeight } =
         useSlotContext('TextArea.Input');
     return (
         <AnimatedTextInput
+            cursorColor={tokens.textColor}
+            selectionColor={tokens.textColor}
             {...inputProps}
             style={[styles.input, { height: inputHeight }, style]}
         />

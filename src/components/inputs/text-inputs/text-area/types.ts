@@ -49,6 +49,8 @@ export type TextAreaTokens = {
     bgColor: ColorValue;
     borderColor: ColorValue;
     feedbackColor: ColorValue;
+    /** Container opacity; used for disabled feedback. */
+    opacity: number;
 };
 
 export type TextAreaInfluences<

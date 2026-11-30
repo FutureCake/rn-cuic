@@ -16,9 +16,9 @@
             "default": "./lib/module/core.js"
         },
         "./amitges": {
-            "rn-cuic-source": "./src/pre-cooked/amitges.ts",
-            "types": "./lib/typescript/src/pre-cooked/amitges.d.ts",
-            "default": "./lib/module/pre-cooked/amitges.js"
+            "rn-cuic-source": "./src/pre-cooked/amitges/index.ts",
+            "types": "./lib/typescript/src/pre-cooked/amitges/index.d.ts",
+            "default": "./lib/module/pre-cooked/amitges/index.js"
         },
         "./bottom-sheet": {
             "rn-cuic-source": "./src/components/overlays/bottom-sheet/index.ts",
@@ -84,6 +84,11 @@
             "rn-cuic-source": "./src/components/inputs/switch/index.tsx",
             "types": "./lib/typescript/src/components/inputs/switch/index.d.ts",
             "default": "./lib/module/components/inputs/switch/index.js"
+        },
+        "./otp": {
+            "rn-cuic-source": "./src/components/inputs/text-inputs/otp/index.ts",
+            "types": "./lib/typescript/src/components/inputs/text-inputs/otp/index.d.ts",
+            "default": "./lib/module/components/inputs/text-inputs/otp/index.js"
         },
         "./text-area": {
             "rn-cuic-source": "./src/components/inputs/text-inputs/text-area/index.tsx",

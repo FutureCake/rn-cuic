@@ -112,8 +112,8 @@ Rules:
   props, not variants. Static primitives render plain RN elements (no
   Reanimated) and still get a story + example-app demo, but are NOT added to
   `stories/helpers/ui.ts` or any `createUI` call. They ARE re-exported from
-  the pre-cooked family ([src/pre-cooked/amitges.ts](../../../src/pre-cooked/amitges.ts))
-  with an `export * from '../components/layouts/<component>';` line.
+  the pre-cooked family ([src/pre-cooked/amitges/index.ts](../../../src/pre-cooked/amitges/index.ts))
+  with an `export * from '../../components/layouts/<component>';` line.
 
 ## Implementation requirements
 
@@ -146,7 +146,7 @@ Rules:
   plain RN elements; only use Animated components when the element actually
   animates. `ThemeMode` lives in `src/shared/types.ts`.
 - **Fonts**: text-bearing components never hold `fontFamily`. Tokens carry
-  `font: FontRole` (preset `'body'`; `'heading'` for display text) plus a
+  `font: FontRole` (preset `'default'`, the only built-in role) plus a
   `FontWeight` token per text part, mirroring the size tokens (`fontWeight`,
   `headerFontWeight`, `feedbackFontWeight`). Text slots spread
   `...font(tokens.font, tokens.<weight>)` from the kit, which maps weights to
@@ -198,7 +198,7 @@ Rules:
    → `lib/typescript/src/…/index.d.ts`, `default` → `lib/module/…/index.js`).
 5. `src/components/<category>/index.ts` if the category has a barrel
    (currently only `visuals/`).
-6. [src/pre-cooked/amitges.ts](../../../src/pre-cooked/amitges.ts) — the
+6. [src/pre-cooked/amitges/index.ts](../../../src/pre-cooked/amitges/index.ts) — the
    zero-setup family consumers import as `rn-cuic/amitges` (no `createUI`
    call on their side). Import `<component>Factory` from its component
    barrel, add `<Component>: <component>Factory()` (preset, no config) to the
