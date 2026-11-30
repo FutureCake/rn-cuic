@@ -13,20 +13,19 @@ import { defineOTPFieldStyles } from './define-styles';
 export const otpFieldStyleDefinition = defineOTPFieldStyles({
     defaultTokens: {
         fontSize: fontSizes.descriptorL,
-        headerFontSize: fontSizes.descriptorL,
+        headerFontSize: fontSizes.descriptorM,
         feedbackFontSize: fontSizes.detailL,
         font: 'default',
         fontWeight: 400,
         headerFontWeight: 400,
         feedbackFontWeight: 400,
-        cellWidth: 48,
-        cellHeight: 56,
+        cellPaddingX: spacings.s16,
+        cellPaddingY: spacings.s16,
         cellGap: spacings.s8,
         radius: radii.m,
         borderWidth: 1,
         activeBorderWidth: 2,
         caretWidth: spacings.s2,
-        caretHeight: fontSizes.descriptorL,
         separatorWidth: spacings.s12,
         separatorThickness: spacings.s2,
         gap: spacings.s12,
@@ -89,22 +88,29 @@ export const otpFieldStyleDefinition = defineOTPFieldStyles({
             gap: tokens.cellGap,
         }),
         cell: (tokens) => ({
-            width: tokens.cellWidth,
-            height: tokens.cellHeight,
-            alignItems: 'center',
-            justifyContent: 'center',
+            paddingHorizontal: tokens.cellPaddingX,
+            paddingVertical: tokens.cellPaddingY,
             backgroundColor: tokens.bgColor,
             borderColor: tokens.borderColor,
             borderWidth: tokens.borderWidth,
             borderRadius: tokens.radius,
         }),
-        activeCell: (tokens) => ({
-            borderColor: tokens.activeBorderColor,
-            borderWidth: tokens.activeBorderWidth,
-        }),
+        activeCell: (tokens) => {
+            // Trade padding for the thicker border so the cell keeps its size.
+            const extraBorder = tokens.activeBorderWidth - tokens.borderWidth;
+            return {
+                borderColor: tokens.activeBorderColor,
+                borderWidth: tokens.activeBorderWidth,
+                paddingHorizontal: Math.max(
+                    0,
+                    tokens.cellPaddingX - extraBorder
+                ),
+                paddingVertical: Math.max(0, tokens.cellPaddingY - extraBorder),
+            };
+        },
         caret: (tokens) => ({
             width: tokens.caretWidth,
-            height: tokens.caretHeight,
+            alignSelf: 'stretch',
             borderRadius: radii.round,
             backgroundColor: tokens.textColor,
         }),

@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { hasSlot } from '../../../../shared/utils/has-slot';
 import { useFieldBehavior } from '../shared/use-field-behavior';
+import { SIZING_CHARACTER } from './constants';
 import { ContextProvider } from './context';
 import { useOTPCells } from './hooks/use-otp-cells';
 import { OTPFieldCells } from './slots/cells';
@@ -137,6 +138,7 @@ export function createOTPField<Variant extends string, Theme extends string>({
                     activeIndex: focused ? otp.cursor : undefined,
                     secure,
                     placeholder,
+                    sizingChar: SIZING_CHARACTER[characters],
                 }}
             >
                 <Animated.View style={styles.container}>

@@ -10,7 +10,7 @@ import { defineTextAreaStyles } from './define-styles';
 export const textAreaStyleDefinition = defineTextAreaStyles({
     defaultTokens: {
         fontSize: fontSizes.descriptorL,
-        headerFontSize: fontSizes.descriptorL,
+        headerFontSize: fontSizes.descriptorM,
         feedbackFontSize: fontSizes.detailL,
         font: 'default',
         fontWeight: 400,

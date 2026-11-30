@@ -56,7 +56,7 @@ export const chipStyleDefinition = defineChipStyles({
                 paddingX: spacings.s12,
                 paddingY: spacings.s4,
                 fontSize: fontSizes.descriptorS,
-                gap: spacings.s8,
+                gap: spacings.s4,
                 iconSize: fontSizes.descriptorS,
                 closeSize: fontSizes.detailL,
             },
@@ -66,7 +66,7 @@ export const chipStyleDefinition = defineChipStyles({
                 fontSize: fontSizes.descriptorL,
                 gap: spacings.s6,
                 iconSize: fontSizes.descriptorL,
-                closeSize: fontSizes.descriptorL,
+                closeSize: fontSizes.descriptorM,
             },
             l: {
                 paddingX: spacings.s20,
@@ -74,6 +74,14 @@ export const chipStyleDefinition = defineChipStyles({
                 fontSize: fontSizes.primary,
                 gap: spacings.s8,
                 iconSize: fontSizes.primary,
+                closeSize: fontSizes.descriptorL,
+            },
+            xl: {
+                paddingX: spacings.s20,
+                paddingY: spacings.s8,
+                fontSize: fontSizes.standaloneM,
+                gap: spacings.s8,
+                iconSize: fontSizes.standaloneM,
                 closeSize: fontSizes.primary,
             },
         },
@@ -82,8 +90,9 @@ export const chipStyleDefinition = defineChipStyles({
         hasIcon: ({ size }, { hasText, hasClose }) => {
             if (hasText || hasClose) return {};
 
-            // Icon-only: match horizontal padding to the vertical padding.
             switch (size) {
+                case 'xl':
+                    return { paddingX: spacings.s12, paddingY: spacings.s12 };
                 case 'l':
                     return { paddingX: spacings.s8, paddingY: spacings.s8 };
                 case 'm':
