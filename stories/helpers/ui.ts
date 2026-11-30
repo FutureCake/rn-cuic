@@ -6,12 +6,14 @@ import {
     createUI,
     iconFactory,
     modalFactory,
+    progressIndicatorFactory,
     surfaceFactory,
     switchFactory,
     textAreaFactory,
     textFactory,
     textFieldFactory,
     toggleFactory,
+    wizardFactory,
 } from 'rn-cuic';
 
 /**
@@ -25,12 +27,14 @@ export const {
     Chips,
     Icon,
     Modal,
+    ProgressIndicator,
     Surface,
     Toggle,
     Switch,
     Text,
     TextField,
     TextArea,
+    Wizard,
     StylesProvider,
     useTheme,
 } = createUI({
@@ -42,11 +46,13 @@ export const {
         Chips: chipsFactory(),
         Icon: iconFactory(),
         Modal: modalFactory(),
+        ProgressIndicator: progressIndicatorFactory(),
         Surface: surfaceFactory(),
         Toggle: toggleFactory(),
         Switch: switchFactory(),
         Text: textFactory(),
         TextField: textFieldFactory(),
         TextArea: textAreaFactory(),
+        Wizard: wizardFactory(),
     },
 });

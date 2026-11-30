@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { createUI } from 'rn-cuic/core';
+import { useWizard, wizardFactory } from '../../src/components/flows/wizard';
 import {
     buttonFactory,
     buttonStyleDefinition,
@@ -15,10 +16,11 @@ import { textAreaFactory } from '../../src/components/inputs/text-inputs/text-ar
 import { textFieldFactory } from '../../src/components/inputs/text-inputs/text-field';
 import { toggleFactory } from '../../src/components/inputs/toggle';
 import { Box } from '../../src/components/layouts/box';
-import { HStack, VStack, ZStack } from '../../src/components/layouts/stacks';
+import { HStack, VStack } from '../../src/components/layouts/stacks';
 import { bottomSheetFactory } from '../../src/components/overlays/bottom-sheet';
 import { modalFactory } from '../../src/components/overlays/modal';
 import { iconFactory } from '../../src/components/visuals/icon';
+import { progressIndicatorFactory } from '../../src/components/visuals/progress-indicator';
 import { surfaceFactory } from '../../src/components/visuals/surface';
 import {
     defineTextStyles,
@@ -162,12 +164,14 @@ const {
     Chips,
     Icon,
     Modal,
+    ProgressIndicator,
     Surface,
     Text,
     Toggle,
     Switch,
     TextField,
     TextArea,
+    Wizard,
     StylesProvider,
     useTheme,
 } = createUI({
@@ -197,6 +201,7 @@ const {
         Chips: chipsFactory(),
         Icon: iconFactory(),
         Modal: modalFactory(),
+        ProgressIndicator: progressIndicatorFactory(),
         Surface: surfaceFactory(),
         Text: textFactory({
             definition: customTextDefinition,
@@ -206,8 +211,38 @@ const {
         Switch: switchFactory(),
         TextField: textFieldFactory(),
         TextArea: textAreaFactory(),
+        Wizard: wizardFactory(),
     },
 });
+
+/** Dots fed by the surrounding wizard. */
+function WizardProgress() {
+    const { step, steps } = useWizard();
+    return <ProgressIndicator step={step} steps={steps} />;
+}
+
+/** Back/Next row; Next fires the wizard's onComplete on the last step. */
+function WizardNav() {
+    const { isFirst, isLast, next, back } = useWizard();
+    return (
+        <HStack justify="space-between">
+            <Button
+                text="Back"
+                variant="primary"
+                size="s"
+                disabled={isFirst}
+                onPress={back}
+            />
+            <Button text={isLast ? 'Finish' : 'Next'} size="s" onPress={next} />
+        </HStack>
+    );
+}
+
+const onboardingSteps = [
+    'Pick a theme with the toggle above.',
+    'Steps slide in the direction you travel.',
+    'Taller steps grow the step area smoothly, and the buttons below glide along with it.',
+];
 
 const frequencies = [
     { title: 'Daily', value: 'daily' },
@@ -359,16 +394,20 @@ function Showcase() {
                     )}
                 </HStack>
 
-                <ZStack align="center" offset={{ x: 12, y: 8 }}>
-                    {['#c7d2fe', '#a5b4fc', '#818cf8'].map((color) => (
-                        <View
-                            key={color}
-                            style={[styles.layer, { backgroundColor: color }]}
-                        />
-                    ))}
-                </ZStack>
+                <Surface variant="framed" elevation="ground" padding={16}>
+                    <Wizard onComplete={() => setModalOpen(true)}>
+                        <WizardProgress />
+                        {onboardingSteps.map((copy, index) => (
+                            <Wizard.Step key={copy}>
+                                <Text variant="label">Step {index + 1}</Text>
+                                <Text>{copy}</Text>
+                            </Wizard.Step>
+                        ))}
+                        <WizardNav />
+                    </Wizard>
+                </Surface>
 
-                <VStack spacing={12}>
+                <VStack spacing={16}>
                     <Button
                         text="Open bottom sheet"
                         onPress={() => setSheetOpen(true)}
