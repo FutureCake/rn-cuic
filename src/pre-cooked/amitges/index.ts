@@ -13,6 +13,7 @@ import { progressIndicatorFactory } from '../../components/visuals/progress-indi
 import { surfaceFactory } from '../../components/visuals/surface';
 import { textFactory } from '../../components/visuals/text';
 import { createUI } from '../../core';
+import { fontFaces } from './style-consts';
 
 // Layout primitives need no createUI registration; re-exported so this entry
 // covers every component.
@@ -26,10 +27,11 @@ export { useWizard } from '../../components/flows/wizard';
 export * from './style-consts';
 
 /**
- * Ready-made family: every component with its preset definition, the system
- * font and a light initial theme. Wrap the app in this StylesProvider (its
- * `styles` and `theme` props still apply). For custom definitions, fonts, or
- * a smaller bundle, call createUI from 'rn-cuic/core' instead.
+ * Ready-made family: every component with its preset definition, Inter as
+ * the font (the app must load the `fontFaces` names) and a light initial
+ * theme. Wrap the app in this StylesProvider (its `styles` and `theme` props
+ * still apply). For custom definitions, fonts, or a smaller bundle, call
+ * createUI from 'rn-cuic/core' instead.
  */
 export const {
     BottomSheet,
@@ -51,6 +53,7 @@ export const {
     useResolveComponentStyles,
 } = createUI({
     theme: 'light',
+    fonts: { default: fontFaces },
     components: {
         BottomSheet: bottomSheetFactory(),
         Button: buttonFactory(),

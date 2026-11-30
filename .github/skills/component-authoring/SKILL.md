@@ -146,7 +146,7 @@ Rules:
   plain RN elements; only use Animated components when the element actually
   animates. `ThemeMode` lives in `src/shared/types.ts`.
 - **Fonts**: text-bearing components never hold `fontFamily`. Tokens carry
-  `font: FontRole` (preset `'body'`; `'heading'` for display text) plus a
+  `font: FontRole` (preset `'default'`, the only built-in role) plus a
   `FontWeight` token per text part, mirroring the size tokens (`fontWeight`,
   `headerFontWeight`, `feedbackFontWeight`). Text slots spread
   `...font(tokens.font, tokens.<weight>)` from the kit, which maps weights to

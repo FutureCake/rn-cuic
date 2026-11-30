@@ -13,9 +13,9 @@ const themeColors = {
 /** Default preset: plain group with optional header and feedback text. */
 export const chipsStyleDefinition = defineChipsStyles({
     defaultTokens: {
-        headerFontSize: fontSizes.l,
-        feedbackFontSize: fontSizes.s,
-        font: 'body',
+        headerFontSize: fontSizes.descriptorL,
+        feedbackFontSize: fontSizes.detailL,
+        font: 'default',
         headerFontWeight: 400,
         feedbackFontWeight: 400,
         contentGap: spacings.s8,

@@ -37,7 +37,7 @@ const typePalette = {
  */
 const customTextDefinition = defineTextStyles({
     defaultTokens: {
-        font: 'body',
+        font: 'default',
         fontWeight: 400,
         fontSize: 16,
         lineHeight: 24,
@@ -51,7 +51,6 @@ const customTextDefinition = defineTextStyles({
         },
         variant: {
             title: {
-                font: 'heading',
                 fontWeight: 700,
                 fontSize: 28,
                 lineHeight: 34,
@@ -115,15 +114,14 @@ const {
     // own fonts (e.g. expo-font) and pass the registered names here.
     // fonts: {
     //     // One face per weight: weights resolve to the nearest face.
-    //     body: {
+    //     default: {
     //         400: 'AvenirNext-Regular',
     //         500: 'AvenirNext-Medium',
     //         600: 'AvenirNext-DemiBold',
     //         700: 'AvenirNext-Bold',
     //     },
-    //     // A natively registered family: fontWeight passes through.
-    //     heading: 'Georgia',
-    //     // A custom role, used by the Text `code` variant.
+    //     // A custom role, used by the Text `code` variant. A natively
+    //     // registered family: fontWeight passes through.
     //     code: 'Menlo',
     // },
     components: {

@@ -1,3 +1,5 @@
+import type { FontSpec } from '../../shared/types';
+
 export const colors = {
     gray_1000: '#FFFFFF',
     gray_900: '#f9f9f9',
@@ -41,11 +43,23 @@ export const radii = {
     round: 9999,
 };
 
+/** Type scale, largest first: standalone numbers, primary text, descriptors (buttons/headers), details. */
 export const fontSizes = {
-    xs: 12,
-    s: 18,
-    m: 21,
-    l: 28,
-    xl: 36,
-    xxl: 48,
+    standaloneL: 68,
+    standaloneM: 44,
+    primary: 36,
+    primaryS: 32,
+    descriptorL: 28,
+    descriptorM: 24,
+    descriptorS: 22,
+    detailL: 18,
+    detailM: 16,
+    detailS: 14,
 };
+
+export const fontFaces = {
+    400: 'Inter-Regular',
+    500: 'Inter-Medium',
+    600: 'Inter-SemiBold',
+    700: 'Inter-Bold',
+} satisfies FontSpec;

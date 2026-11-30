@@ -53,8 +53,8 @@ export function createUI<
     /** Initial ambient theme for this instance's StylesProvider. */
     theme: NoInfer<Theme>;
     /**
-     * Font roles shared by every component. Roles left out fall back to
-     * `body`, then to the system font. The app loads the fonts; these are the
+     * Font roles shared by every component; presets use `default`. Roles left
+     * out fall back to `default`, then to the system font. The app loads the fonts; these are the
      * registered names.
      */
     fonts?: Fonts;

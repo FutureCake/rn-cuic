@@ -24,12 +24,12 @@ export type Size = 'xs' | 's' | 'm' | 'l' | 'xl';
 /** Numeric font weights; a face map picks the nearest available one. */
 export type FontWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;
 
-/** Roles every preset relies on; `heading` falls back to `body`. */
-export type BuiltInFontRole = 'body' | 'heading';
+/** The role every preset uses; custom roles fall back to it. */
+export type BuiltInFontRole = 'default';
 
 /**
  * A key into createUI `fonts`. Built-in roles autocomplete; custom roles are
- * any other string, checked at runtime (unknown roles warn and use `body`).
+ * any other string, checked at runtime (unknown roles warn and use `default`).
  */
 export type FontRole = BuiltInFontRole | (string & {});
 
