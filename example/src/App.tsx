@@ -288,11 +288,11 @@ function Showcase() {
                     ))}
                     <Chip
                         variant="square"
-                        size="s"
+                        size="xl"
                         value="with icons"
-                        text="WITH ICONS"
+                        text="AAA"
                         onClose={() => {}}
-                        icon={require('../assets/android-icon-monochrome.png')}
+                        icon={require('../assets/cup.png')}
                     />
                 </Chips>
 
@@ -352,7 +352,7 @@ function Showcase() {
                         <Icon
                             key={size}
                             size={size}
-                            source={require('../assets/android-icon-monochrome.png')}
+                            source={require('../assets/cup.png')}
                         />
                     ))}
                 </HStack>

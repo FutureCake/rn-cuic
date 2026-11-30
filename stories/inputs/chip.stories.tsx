@@ -37,7 +37,7 @@ const meta = {
     },
     argTypes: {
         text: { control: 'text' },
-        size: { control: 'select', options: ['s', 'm', 'l'] },
+        size: { control: 'select', options: ['s', 'm', 'l', 'xl'] },
         theme: { control: 'select', options: ['light', 'dark'] },
         disabled: { control: 'boolean' },
         selected: { control: 'boolean' },

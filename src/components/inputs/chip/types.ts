@@ -24,7 +24,7 @@ import type {
  * Corners: `square` keeps a modest radius, `pill` is fully rounded.
  */
 export type ChipVariant = 'square' | 'pill';
-export type ChipSize = Extract<SizeScale, 's' | 'm' | 'l'>;
+export type ChipSize = Extract<SizeScale, 's' | 'm' | 'l' | 'xl'>;
 /** Declaration order is precedence: disabled wins over pressed over selected. */
 export type ChipStates = 'selected' | 'pressed' | 'disabled';
 /**

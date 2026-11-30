@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { type OTPFieldProps } from 'rn-cuic';
 import { withRenderContainer } from '../helpers/render-container';
@@ -107,17 +107,37 @@ export const CompoundSlots: Story = {
                 Enter the code we sent you
             </OTPField.Header>
             <OTPField.Cells>
-                {({ char, active, style, textStyle, caretStyle }) => (
-                    <View
-                        style={[
-                            style,
-                            { borderRadius: 999, flexDirection: 'row' },
-                        ]}
-                    >
-                        {char !== undefined && (
-                            <Text style={textStyle}>{char}</Text>
-                        )}
-                        {active && <Animated.View style={caretStyle} />}
+                {({
+                    char,
+                    active,
+                    style,
+                    textStyle,
+                    caretStyle,
+                    sizingChar,
+                }) => (
+                    <View style={[style, { borderRadius: 999 }]}>
+                        {/* Inner box (inside the padding): the invisible glyph
+                            sizes it, so every cell stays the same size. */}
+                        <View>
+                            <Text style={[textStyle, { opacity: 0 }]}>
+                                {sizingChar}
+                            </Text>
+                            <View
+                                style={[
+                                    StyleSheet.absoluteFill,
+                                    {
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    },
+                                ]}
+                            >
+                                {char !== undefined && (
+                                    <Text style={textStyle}>{char}</Text>
+                                )}
+                                {active && <Animated.View style={caretStyle} />}
+                            </View>
+                        </View>
                     </View>
                 )}
             </OTPField.Cells>

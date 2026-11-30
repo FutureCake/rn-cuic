@@ -4,6 +4,15 @@ import type { OTPFieldCharacters } from './types';
 /** Shown in filled cells when `secure` is set. */
 export const SECURE_CHARACTER = '•';
 
+/**
+ * Invisible glyph every cell is sized from (plus padding), so cells stay equal
+ * whatever is typed: the widest likely character per character set.
+ */
+export const SIZING_CHARACTER: Record<OTPFieldCharacters, string> = {
+    numeric: '0',
+    alphanumeric: 'W',
+};
+
 /** Characters that are NOT accepted, per character set (after uppercasing). */
 export const REJECTED_CHARACTERS: Record<OTPFieldCharacters, RegExp> = {
     numeric: /[^0-9]/g,

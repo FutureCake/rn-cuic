@@ -74,7 +74,7 @@ const meta = {
         layout: { control: 'select', options: ['wrap', 'scroll'] },
         theme: { control: 'select', options: ['light', 'dark'] },
         disabled: { control: 'boolean' },
-        size: { control: 'select', options: ['s', 'm', 'l'] },
+        size: { control: 'select', options: ['s', 'm', 'l', 'xl'] },
         header: { control: 'text' },
         onChange: { action: 'changed' },
         onClose: { action: 'closed' },

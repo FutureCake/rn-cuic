@@ -27,6 +27,11 @@ export type OTPFieldCellRenderProps = {
     /** Merged `cellText` style. */
     textStyle: StyleProp<TextStyle>;
     /**
+     * Glyph the default cells are sized from: render it invisibly in
+     * `textStyle` (and overlay the character) to keep cells equal.
+     */
+    sizingChar: string;
+    /**
      * Merged `caret` style plus the blink; render it in an `Animated.View`
      * (while `active`) for the blink to run.
      */
@@ -53,6 +58,7 @@ export function OTPFieldCells({ style, children }: OTPFieldCellsProps) {
         activeIndex,
         secure,
         placeholder,
+        sizingChar,
     } = useSlotContext('OTPField.Cells');
     const layouts = useRef<CellLayout[]>([]);
     // RN's ViewStyle has no CSS animation props; Animated.View accepts them.
@@ -104,37 +110,48 @@ export function OTPFieldCells({ style, children }: OTPFieldCellsProps) {
                                     style: cellStyle,
                                     textStyle: styles.cellText,
                                     caretStyle,
+                                    sizingChar,
                                 })
                             ) : (
                                 <Animated.View style={cellStyle}>
-                                    <View style={structural.content}>
-                                        {char !== undefined ? (
-                                            <Animated.Text
-                                                style={styles.cellText}
-                                            >
-                                                {secure
-                                                    ? SECURE_CHARACTER
-                                                    : char}
-                                            </Animated.Text>
-                                        ) : (
-                                            !active &&
-                                            placeholder !== undefined && (
+                                    <View>
+                                        <Animated.Text
+                                            style={[
+                                                styles.cellText,
+                                                structural.sizer,
+                                            ]}
+                                        >
+                                            {sizingChar}
+                                        </Animated.Text>
+                                        <View style={structural.content}>
+                                            {char !== undefined ? (
                                                 <Animated.Text
-                                                    style={[
-                                                        styles.cellText,
-                                                        styles.placeholder,
-                                                    ]}
+                                                    style={styles.cellText}
                                                 >
-                                                    {placeholder}
+                                                    {secure
+                                                        ? SECURE_CHARACTER
+                                                        : char}
                                                 </Animated.Text>
-                                            )
-                                        )}
-                                        {active && (
-                                            <Animated.View
-                                                key={caretKey}
-                                                style={caretStyle}
-                                            />
-                                        )}
+                                            ) : (
+                                                !active &&
+                                                placeholder !== undefined && (
+                                                    <Animated.Text
+                                                        style={[
+                                                            styles.cellText,
+                                                            styles.placeholder,
+                                                        ]}
+                                                    >
+                                                        {placeholder}
+                                                    </Animated.Text>
+                                                )
+                                            )}
+                                            {active && (
+                                                <Animated.View
+                                                    key={caretKey}
+                                                    style={caretStyle}
+                                                />
+                                            )}
+                                        </View>
                                     </View>
                                 </Animated.View>
                             )}
@@ -163,16 +180,26 @@ export function OTPFieldCells({ style, children }: OTPFieldCellsProps) {
 
 /**
  * Structural, not themeable: the input must stay invisible yet hit-testable
- * (iOS skips views below 0.01 opacity); a character and its caret sit side
- * by side.
+ * (iOS skips views below 0.01 opacity). Each cell is sized by an invisible
+ * glyph (so typing, the caret and the active border never resize it); the
+ * character and its caret sit side by side, centered over it.
  */
 const structural = StyleSheet.create({
     input: {
         opacity: 0.02,
         color: 'transparent',
     },
+    sizer: {
+        opacity: 0,
+    },
     content: {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
     },
 });

@@ -17,6 +17,8 @@ type OTPFieldContextValue = ResolvedComponentResult<OTPFieldStyleDefinition> &
         activeIndex: number | undefined;
         secure: boolean;
         placeholder: string | undefined;
+        /** Invisible glyph that sizes every cell (see SIZING_CHARACTER). */
+        sizingChar: string;
     };
 
 export const { ContextProvider, useSlotContext } =

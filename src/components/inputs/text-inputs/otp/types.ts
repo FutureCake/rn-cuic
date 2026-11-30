@@ -29,7 +29,10 @@ export type OTPFieldSlotStyles = {
     cell: ViewStyle;
     /** Layered over `cell` on the cursor's cell, while focused. */
     activeCell: ViewStyle;
-    /** Blinking bar in the active cell, after its character if filled. */
+    /**
+     * Blinking bar in the active cell, after its character if filled;
+     * stretches to the text line's height.
+     */
     caret: ViewStyle;
     /** A typed character (or the secure dot). */
     cellText: TextStyle;
@@ -51,15 +54,16 @@ export type OTPFieldTokens = {
     fontWeight: FontWeight;
     headerFontWeight: FontWeight;
     feedbackFontWeight: FontWeight;
-    cellWidth: number;
-    cellHeight: number;
+    /** Cell size is one character (line height) plus this padding. */
+    cellPaddingX: number;
+    cellPaddingY: number;
     /** Space between cells and separators. */
     cellGap: number;
     radius: ViewStyle['borderRadius'];
     borderWidth: number;
     activeBorderWidth: number;
+    /** The caret is as tall as the cell's text line. */
     caretWidth: number;
-    caretHeight: number;
     separatorWidth: number;
     separatorThickness: number;
     /** Space between the header, cells and feedback. */

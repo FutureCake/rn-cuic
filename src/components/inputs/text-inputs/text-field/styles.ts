@@ -10,7 +10,7 @@ import { defineTextFieldStyles } from './define-styles';
 export const textFieldStyleDefinition = defineTextFieldStyles({
     defaultTokens: {
         fontSize: fontSizes.descriptorL,
-        headerFontSize: fontSizes.descriptorL,
+        headerFontSize: fontSizes.descriptorM,
         feedbackFontSize: fontSizes.detailL,
         font: 'default',
         fontWeight: 400,
