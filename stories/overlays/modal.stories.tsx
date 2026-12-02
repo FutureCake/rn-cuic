@@ -1,16 +1,25 @@
-import type { Meta, StoryObj } from '@storybook/react-native';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-native';
 import { useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import type { ModalProps } from 'rn-cuic';
 import { withRenderContainer } from '../helpers/render-container';
-import { Button, Modal } from '../helpers/ui';
+import { Button, Modal, TextField } from '../helpers/ui';
+
+/** Keyboard infrastructure the modal needs to avoid the keyboard. */
+const withKeyboard: Decorator = (Story) => (
+    <KeyboardProvider>
+        <Story />
+    </KeyboardProvider>
+);
 
 const meta = {
     title: 'Overlays/Modal',
     component: Modal,
-    decorators: [withRenderContainer],
+    decorators: [withRenderContainer, withKeyboard],
     args: {
         backdrop: true,
+        animateWithKeyboard: true,
         closeOnPressOutside: true,
         theme: 'light',
         onClose: () => {},
@@ -18,6 +27,7 @@ const meta = {
     argTypes: {
         backdrop: { control: 'boolean' },
         closeOnPressOutside: { control: 'boolean' },
+        animateWithKeyboard: { control: 'boolean' },
         minWidth: { control: 'number' },
         maxWidth: { control: 'number' },
         minHorizontalSpacing: { control: 'number' },
@@ -140,6 +150,26 @@ export const StyleOverrides: Story = {
             }}
         >
             <Text>A square-ish indigo take on the same card.</Text>
+        </ModalDemo>
+    ),
+};
+
+/**
+ * Focusing the field moves the card up so it stays centered in the space
+ * left above the keyboard (minus the safe areas). When the card no longer
+ * fits it shrinks and its content scrolls.
+ */
+export const WithKeyboard: Story = {
+    render: (args) => (
+        <ModalDemo {...args}>
+            <Text style={{ fontSize: 17, fontWeight: '600' }}>Feedback</Text>
+            {Array.from({ length: 6 }, (_, i) => (
+                <Text key={i} style={{ marginVertical: 8 }}>
+                    Paragraph {i + 1}: filler content so the card overflows once
+                    the keyboard takes up part of the screen.
+                </Text>
+            ))}
+            <TextField header="Comment" placeholder="Start typing…" />
         </ModalDemo>
     ),
 };

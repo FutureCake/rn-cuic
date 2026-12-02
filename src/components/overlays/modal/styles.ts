@@ -14,7 +14,9 @@ const themeColors = {
 /**
  * Default preset: a centered, bordered card over a black scrim. The card
  * hugs its content, capped by `maxWidth` and inset from the screen edges
- * by `marginX`; height follows the content. Entrance/exit motion is
+ * by `marginX`; height follows the content until it no longer fits between
+ * `topSafeArea` and `bottomSafeArea` (measured from the keyboard while it is
+ * open), after which the content scrolls. Entrance/exit motion is
  * behavior, not styling — it lives in the component.
  */
 export const modalStyleDefinition = defineModalStyles({
@@ -24,6 +26,8 @@ export const modalStyleDefinition = defineModalStyles({
         padding: 16,
         marginX: 24,
         maxWidth: 420,
+        topSafeArea: 40,
+        bottomSafeArea: 40,
         backdropColor: '#000',
         backdropOpacity: 0.45,
         ...themeColors.light,

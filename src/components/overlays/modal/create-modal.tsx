@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { useKeyboardHeight } from '../../../shared/hooks/use-keyboard-height';
 import { AnimatedPressable } from '../../../shared/libs/reanimated';
 import {
     backdropEntering,
@@ -12,14 +13,20 @@ import type { ModalBuilderOptions, ModalProps } from './types';
 /** Structural only; visuals belong to the slot styles. */
 const structural = StyleSheet.create({
     backdrop: { ...StyleSheet.absoluteFill },
-    // Centers the card; touches outside the card fall through to the
-    // overlay pressable behind it.
+    // Centers the card in the space left between the safe areas (and the
+    // keyboard); touches outside the card fall through to the overlay
+    // pressable behind it.
     wrapper: {
         ...StyleSheet.absoluteFill,
         justifyContent: 'center',
         alignItems: 'center',
         pointerEvents: 'box-none',
     },
+    // Shrinks to the space left when the content doesn't fit, handing the
+    // overflow to the scroll view; clips it to the rounded border.
+    card: { flexShrink: 1, overflow: 'hidden' },
+    // Hugs the content instead of growing to fill the card.
+    scroll: { flexGrow: 0 },
 });
 
 /**
@@ -36,6 +43,7 @@ export function createModal<Theme extends string>({
         onClose,
         closeOnPressOutside = true,
         backdrop = true,
+        animateWithKeyboard = true,
         minWidth,
         maxWidth,
         minHorizontalSpacing,
@@ -62,7 +70,17 @@ export function createModal<Theme extends string>({
                 ],
             },
         });
-        const { marginX, backdropOpacity } = tokens;
+        const { marginX, topSafeArea, bottomSafeArea, backdropOpacity } =
+            tokens;
+
+        const keyboardHeight = useKeyboardHeight();
+        // Lifting the bottom edge of the centering area keeps the card
+        // centered in the space above the keyboard, frame by frame.
+        const wrapperAnimatedStyle = useAnimatedStyle(() => ({
+            paddingBottom:
+                bottomSafeArea +
+                (animateWithKeyboard ? keyboardHeight.value : 0),
+        }));
 
         const outsideCloses = closeOnPressOutside && onClose !== undefined;
         const showOverlay = backdrop || outsideCloses;
@@ -96,7 +114,9 @@ export function createModal<Theme extends string>({
                         structural.wrapper,
                         {
                             paddingHorizontal: minHorizontalSpacing ?? marginX,
+                            paddingTop: topSafeArea,
                         },
+                        wrapperAnimatedStyle,
                     ]}
                 >
                     <Animated.View
@@ -104,9 +124,16 @@ export function createModal<Theme extends string>({
                         entering={cardEntering}
                         exiting={cardExiting}
                         {...props}
-                        style={styles.card}
+                        style={[structural.card, styles.card]}
                     >
-                        {children}
+                        <Animated.ScrollView
+                            style={structural.scroll}
+                            // Only bounce when the content actually overflows.
+                            alwaysBounceVertical={false}
+                            keyboardShouldPersistTaps="handled"
+                        >
+                            {children}
+                        </Animated.ScrollView>
                     </Animated.View>
                 </Animated.View>
             </>

@@ -5,10 +5,6 @@ import {
 } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 import {
-    KeyboardController,
-    useKeyboardHandler,
-} from 'react-native-keyboard-controller';
-import {
     Extrapolation,
     interpolate,
     useAnimatedReaction,
@@ -19,6 +15,7 @@ import {
     withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { useKeyboardHeight } from '../../../../shared/hooks/use-keyboard-height';
 import { backdropExiting, sheetExiting } from '../animations';
 import {
     DISMISS_DURATION,
@@ -66,29 +63,7 @@ export function useBottomSheetAnimation({
     onExpandedChange,
 }: BottomSheetAnimationOptions) {
     const { height: screenHeight } = useWindowDimensions();
-    // Track the keyboard frame by frame ourselves. On iOS
-    // useReanimatedKeyboardAnimation only sets its final value and leans on
-    // the system's implicit keyboard animation, which some keyboards (e.g.
-    // number-pad) skip, making the sheet jump. Seeded from the current state
-    // so a sheet mounted while the keyboard is open starts above it.
-    const keyboardHeight = useSharedValue(KeyboardController.state().height);
-    useKeyboardHandler(
-        {
-            onMove: (event) => {
-                'worklet';
-                keyboardHeight.value = event.height;
-            },
-            onInteractive: (event) => {
-                'worklet';
-                keyboardHeight.value = event.height;
-            },
-            onEnd: (event) => {
-                'worklet';
-                keyboardHeight.value = event.height;
-            },
-        },
-        []
-    );
+    const keyboardHeight = useKeyboardHeight();
     // Negative while the keyboard is open (0 → -keyboardHeight); pinned to
     // 0 when the sheet should ignore the keyboard.
     const keyboardOffset = useDerivedValue(() =>

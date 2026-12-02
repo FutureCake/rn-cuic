@@ -341,6 +341,17 @@ function Showcase() {
             {modalOpen && (
                 <Modal onClose={() => setModalOpen(false)}>
                     <Text>A centered modal card. Press outside to close.</Text>
+                    <Text variant="content">
+                        This is a lot of content..{'\n'}And probably wont fit
+                        with the keyboard open too.{'\n'}omg what a shame{'\n'}
+                        evidently it was not enough so here you have some more
+                        fucking content to test the limits of this componet...
+                        omg
+                    </Text>
+                    <TextField
+                        header="Your note"
+                        placeholder="Type something…"
+                    />
                     <Button text="Done" onPress={() => setModalOpen(false)} />
                 </Modal>
             )}

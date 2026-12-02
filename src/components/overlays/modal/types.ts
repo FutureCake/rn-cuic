@@ -26,6 +26,13 @@ export type ModalTokens = {
     marginX: number;
     /** Caps the card width on wide screens. */
     maxWidth: number;
+    /** Minimum gap kept between the screen top and the card. */
+    topSafeArea: number;
+    /**
+     * Minimum gap kept between the card and the screen bottom, or the
+     * keyboard's top edge while it is open.
+     */
+    bottomSafeArea: number;
     backdropColor: ColorValue;
     /** Backdrop opacity when the modal is fully shown; fades with the entrance. */
     backdropOpacity: number;
@@ -83,7 +90,12 @@ export type ModalProps<Theme extends string = ThemeMode> = Omit<
      * `minWidth`/`maxWidth` when they would push the card past it.
      */
     minHorizontalSpacing?: number;
-    /** Arbitrary content rendered inside the card. */
+    /**
+     * Move the card up with the keyboard, keeping it centered in the space
+     * left above it. Content that no longer fits scrolls. Defaults to true.
+     */
+    animateWithKeyboard?: boolean;
+    /** Arbitrary content rendered inside the card; scrolls when it overflows. */
     children?: ReactNode;
     /** Overrides the ambient theme from StylesProvider for this instance. */
     theme?: Theme;

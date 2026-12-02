@@ -137,7 +137,9 @@ Rules:
   of `useValidationFeedback`; Chip gating `usePressedState` handlers behind
   `interactive`). Current inventory: `usePressedState` (pressed tracking with
   disabled suppression), `useValidationFeedback` (validation state + feedback
-  normalization + variant/message precedence), `extractSingletonSlots`
+  normalization + variant/message precedence), `useKeyboardHeight`
+  (frame-by-frame keyboard height shared value; needs `KeyboardProvider`),
+  `extractSingletonSlots`
   (first-wins singleton slot extraction with dev warnings), `hasSlot`,
   `createSlotContext`, and the `Feedback`/`FeedbackVariant`/
   `ValidationResult`/`ThemeMode`/`StyleOverrides` types. When two components
