@@ -11,6 +11,7 @@ export * from './components/layouts/box';
 export * from './components/layouts/stacks';
 export * from './components/overlays/bottom-sheet';
 export * from './components/overlays/modal';
+export * from './components/overlays/notifications';
 export * from './components/visuals/icon';
 export * from './components/visuals/progress-indicator';
 export * from './components/visuals/surface';

@@ -44,6 +44,9 @@
             "rn-cuic/modal": [
                 "./src/components/overlays/modal/index"
             ],
+            "rn-cuic/notifications": [
+                "./src/components/overlays/notifications/index"
+            ],
             "rn-cuic/toggle": [
                 "./src/components/inputs/toggle/index"
             ],

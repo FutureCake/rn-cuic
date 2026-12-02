@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import {
@@ -18,6 +18,7 @@ import { toggleFactory } from '../../src/components/inputs/toggle';
 import { HStack, VStack } from '../../src/components/layouts/stacks';
 import { bottomSheetFactory } from '../../src/components/overlays/bottom-sheet';
 import { modalFactory } from '../../src/components/overlays/modal';
+import { notificationsFactory } from '../../src/components/overlays/notifications';
 import { iconFactory } from '../../src/components/visuals/icon';
 import { progressIndicatorFactory } from '../../src/components/visuals/progress-indicator';
 import { surfaceFactory } from '../../src/components/visuals/surface';
@@ -35,6 +36,7 @@ const {
     Chips,
     Icon,
     Modal,
+    Notifications,
     OTPField,
     ProgressIndicator,
     Surface,
@@ -55,6 +57,7 @@ const {
         Chips: chipsFactory(),
         Icon: iconFactory(),
         Modal: modalFactory(),
+        Notifications: notificationsFactory(),
         OTPField: otpFieldFactory(),
         ProgressIndicator: progressIndicatorFactory(),
         Surface: surfaceFactory(),
@@ -112,6 +115,8 @@ const topics = ['News', 'Sports', 'Tech'];
 
 const weights = ['regular', 'medium', 'semibold', 'bold'] as const;
 
+const notificationVariants = ['info', 'success', 'warning', 'error'] as const;
+
 export default function App() {
     return (
         <SafeAreaProvider>
@@ -127,7 +132,7 @@ export default function App() {
 }
 
 function Showcase() {
-    const { top } = useSafeAreaInsets();
+    const { top, bottom } = useSafeAreaInsets();
     const { theme, setTheme } = useTheme();
     const dark = theme === 'dark';
 
@@ -313,6 +318,24 @@ function Showcase() {
                         text="Open modal"
                         onPress={() => setModalOpen(true)}
                     />
+
+                    <HStack spacing={8} justify="space-between">
+                        {notificationVariants.map((variant) => (
+                            <Button
+                                key={variant}
+                                size="s"
+                                shape="hug"
+                                variant="outline"
+                                text={variant}
+                                onPress={() =>
+                                    Notifications.show({
+                                        variant,
+                                        message: `A ${variant} notification. Swipe it up or wait 4s.`,
+                                    })
+                                }
+                            />
+                        ))}
+                    </HStack>
                 </VStack>
             </ScrollView>
 
@@ -355,6 +378,12 @@ function Showcase() {
                     <Button text="Done" onPress={() => setModalOpen(false)} />
                 </Modal>
             )}
+
+            {/* The host fills its parent: this inset layer keeps the bars
+                clear of the notch and home indicator. */}
+            <View style={[styles.notifications, { top, bottom }]}>
+                <Notifications />
+            </View>
         </Surface>
     );
 }
@@ -381,6 +410,10 @@ const styles = StyleSheet.create({
     box: {
         borderRadius: 12,
         backgroundColor: '#eef2ff',
+    },
+    notifications: {
+        ...StyleSheet.absoluteFill,
+        pointerEvents: 'box-none',
     },
     layer: {
         width: 96,
