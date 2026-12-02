@@ -9,6 +9,7 @@ import { textFieldFactory } from '../../components/inputs/text-inputs/text-field
 import { toggleFactory } from '../../components/inputs/toggle';
 import { bottomSheetFactory } from '../../components/overlays/bottom-sheet';
 import { modalFactory } from '../../components/overlays/modal';
+import { notificationsFactory } from '../../components/overlays/notifications';
 import { iconFactory } from '../../components/visuals/icon';
 import { progressIndicatorFactory } from '../../components/visuals/progress-indicator';
 import { surfaceFactory } from '../../components/visuals/surface';
@@ -41,6 +42,7 @@ export const {
     Chips,
     Icon,
     Modal,
+    Notifications,
     OTPField,
     ProgressIndicator,
     Surface,
@@ -63,6 +65,7 @@ export const {
         Chips: chipsFactory(),
         Icon: iconFactory(),
         Modal: modalFactory(),
+        Notifications: notificationsFactory(),
         OTPField: otpFieldFactory(),
         ProgressIndicator: progressIndicatorFactory(),
         Surface: surfaceFactory(),

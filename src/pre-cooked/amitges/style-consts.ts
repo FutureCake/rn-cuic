@@ -14,8 +14,17 @@ export const colors = {
     gray_000: '#000000',
     red_1000: '#FF0000',
     red_900: '#FFF4F4',
+    red_100: '#2E0F0F',
     yellow_1000: '#FFFF00',
+    yellow_900: '#FFFDE8',
     yellow_200: '#b3ad00',
+    yellow_100: '#2B2A08',
+    green_1000: '#1FA34A',
+    green_900: '#F1FBF4',
+    green_100: '#0E2A17',
+    blue_1000: '#2F6FED',
+    blue_900: '#F2F6FF',
+    blue_100: '#0F1D3A',
 };
 
 export const spacings = {
