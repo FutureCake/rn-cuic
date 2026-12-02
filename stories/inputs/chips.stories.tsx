@@ -71,7 +71,10 @@ const meta = {
         disabled: false,
     },
     argTypes: {
-        layout: { control: 'select', options: ['wrap', 'scroll'] },
+        layout: {
+            control: 'select',
+            options: ['wrap', 'horizontal', 'vertical'],
+        },
         theme: { control: 'select', options: ['light', 'dark'] },
         disabled: { control: 'boolean' },
         size: { control: 'select', options: ['s', 'm', 'l', 'xl'] },
@@ -91,8 +94,13 @@ export const MultiSelect: Story = {
     render: (args) => <MultiSelectChips {...args} />,
 };
 
-export const ScrollLayout: Story = {
-    args: { layout: 'scroll' },
+export const HorizontalLayout: Story = {
+    args: { layout: 'horizontal' },
+    render: (args) => <MultiSelectChips {...args} />,
+};
+
+export const VerticalLayout: Story = {
+    args: { layout: 'vertical' },
     render: (args) => <MultiSelectChips {...args} />,
 };
 

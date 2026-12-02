@@ -23,6 +23,7 @@ export type BottomSheetTokens = {
     backgroundColor: ColorValue;
     /** Radius of the sheet's two top corners. */
     topRadius: number;
+    bottomRadius: number;
     handleColor: ColorValue;
     handleWidth: number;
     handleHeight: number;
@@ -31,42 +32,64 @@ export type BottomSheetTokens = {
     backdropOpacity: number;
     contentPaddingX: number;
     contentPaddingBottom: number;
+    /** Horizontal gap between the sheet and the screen's side edges. */
+    marginX: number;
+    /** Gap between the sheet and the screen's bottom edge. */
+    marginY: number;
     /** Minimum gap kept between the screen top and the sheet. */
     topSafeArea: number;
-    /**
-     * Bottom clearance (home indicator / gesture bar) rendered as extra
-     * body padding so expanded content never sits in the inset zone. A
-     * plain number like topSafeArea; tune it per app (or override with a
-     * measured device inset).
-     */
+    /** Minimum gap kept between the screen bottom and the sheet. */
     bottomSafeArea: number;
+    /** Color of the shadow the sheet casts; `transparent` for none. */
+    shadowColor: ColorValue;
+    /** Vertical shadow offset; negative casts it upward, off the sheet's top. */
+    shadowOffsetY: number;
+    shadowBlur: number;
 };
 
-export type BottomSheetInfluences<Theme extends string = ThemeMode> = {
+/**
+ * `grounded` sits flush against the bottom screen edge; `floating` is lifted
+ * and inset from the screen edges.
+ */
+export type BottomSheetVariant = 'floating' | 'grounded';
+
+export type BottomSheetInfluences<
+    Variant extends string = BottomSheetVariant,
+    Theme extends string = ThemeMode,
+> = {
+    variant: Variant;
     theme: Theme;
 };
 
-export type BottomSheetStyleDefinition<Theme extends string = ThemeMode> =
-    StyleDefinition<
-        BottomSheetInfluences<Theme>,
-        BottomSheetTokens,
-        BottomSheetStates,
-        BottomSheetSlotStyles
-    >;
+export type BottomSheetStyleDefinition<
+    Variant extends string = BottomSheetVariant,
+    Theme extends string = ThemeMode,
+> = StyleDefinition<
+    BottomSheetInfluences<Variant, Theme>,
+    BottomSheetTokens,
+    BottomSheetStates,
+    BottomSheetSlotStyles
+>;
 
-/** Supplied by createUI: instance-bound hooks. */
-export type BottomSheetBuilderOptions<Theme extends string = ThemeMode> = {
+/** Supplied by createUI: configured defaults plus instance-bound hooks. */
+export type BottomSheetBuilderOptions<
+    Variant extends string = BottomSheetVariant,
+    Theme extends string = ThemeMode,
+> = {
+    defaults: { variant: Variant };
     useStyles: (
-        options: ResolveComponentOptions<BottomSheetStyleDefinition<Theme>>
-    ) => ResolvedComponentResult<BottomSheetStyleDefinition<Theme>>;
+        options: ResolveComponentOptions<
+            BottomSheetStyleDefinition<Variant, Theme>
+        >
+    ) => ResolvedComponentResult<BottomSheetStyleDefinition<Variant, Theme>>;
     /** Read-only ambient theme; components consume it but never set it. */
     useTheme: () => { theme: Theme };
 };
 
-export type BottomSheetProps<Theme extends string = ThemeMode> = Omit<
-    ViewProps,
-    'children' | 'style'
-> & {
+export type BottomSheetProps<
+    Variant extends string = BottomSheetVariant,
+    Theme extends string = ThemeMode,
+> = Omit<ViewProps, 'children' | 'style'> & {
     /**
      * The sheet is mount-controlled: it animates in when rendered and calls
      * `onClose` after the dismiss animation so the parent can unmount it.
@@ -96,9 +119,16 @@ export type BottomSheetProps<Theme extends string = ThemeMode> = Omit<
     /** Caps the expanded height (still clamped to the screen/keyboard). */
     maxHeight?: number;
     /**
+     * Rise with the keyboard and shrink the expanded height so the sheet
+     * stays above it. When false the sheet ignores the keyboard entirely
+     * and may be covered by it. Defaults to true.
+     */
+    animateWithKeyboard?: boolean;
+    /**
      * Whether a sheet with a Minimized slot can be closed by the user: a
-     * small swipe down settles on the minimized state, a larger swipe or
-     * fling closes (requires `onClose`). Defaults to false — swiping down
+     * swipe or fling down from expanded settles on the minimized state first;
+     * from there it closes, as does a strong, long fling straight from
+     * expanded (requires `onClose`). Defaults to false — swiping down
      * always settles on the minimized state and the sheet is only removed
      * by unmounting.
      */
@@ -121,6 +151,8 @@ export type BottomSheetProps<Theme extends string = ThemeMode> = Omit<
      * are not extracted — keep them direct children.
      */
     children?: ReactNode;
+    /** Visual variant; falls back to the factory default. */
+    variant?: Variant;
     /** Overrides the ambient theme from StylesProvider for this instance. */
     theme?: Theme;
     /**

@@ -8,7 +8,8 @@ import { defineChipStyles } from './define-styles';
 
 /**
  * Default preset: an outlined chip that fills when selected; `pill` is fully
- * rounded, `square` keeps a modest radius. Icon-only chips get equal padding
+ * rounded, `square` keeps a modest radius, `text` is bare text that
+ * underlines when selected. Icon-only chips get equal padding
  * on every side so they render as a circle (pill) or square.
  * Every size supplies its full scale; fonts default to the platform system font.
  */
@@ -31,24 +32,24 @@ export const chipStyleDefinition = defineChipStyles({
         closeColor: colors.gray_000,
         scale: 1,
         opacity: 1,
+        textDecoration: 'none',
+        textDecorationColor: colors.gray_000,
     },
     influenceResolvers: {
-        variant: {
-            square: { radius: radii.m },
-            pill: { radius: radii.round },
-        },
         theme: {
             light: {
                 borderColor: colors.gray_000,
                 textColor: colors.gray_000,
                 iconColor: colors.gray_000,
                 closeColor: colors.gray_000,
+                textDecorationColor: colors.gray_000,
             },
             dark: {
                 borderColor: colors.gray_1000,
                 textColor: colors.gray_1000,
                 iconColor: colors.gray_1000,
                 closeColor: colors.gray_1000,
+                textDecorationColor: colors.gray_1000,
             },
         },
         size: {
@@ -85,10 +86,22 @@ export const chipStyleDefinition = defineChipStyles({
                 closeSize: fontSizes.primary,
             },
         },
+        variant: {
+            square: { radius: radii.m },
+            pill: { radius: radii.round },
+            text: {
+                paddingX: 0,
+                paddingY: 0,
+                borderWidth: 0,
+                bgColor: 'transparent',
+            },
+        },
     },
     structureResolvers: {
-        hasIcon: ({ size }, { hasText, hasClose }) => {
+        hasIcon: ({ size, variant }, { hasText, hasClose }) => {
             if (hasText || hasClose) return {};
+
+            if (variant === 'text') return {};
 
             switch (size) {
                 case 'xl':
@@ -104,12 +117,27 @@ export const chipStyleDefinition = defineChipStyles({
         },
     },
     stateResolvers: {
-        selected: ({ theme }) => ({
-            textColor: theme === 'light' ? colors.gray_1000 : colors.gray_000,
-            iconColor: theme === 'light' ? colors.gray_1000 : colors.gray_1000,
-            closeColor: theme === 'light' ? colors.gray_1000 : colors.gray_1000,
-            bgColor: theme === 'light' ? colors.gray_000 : colors.gray_1000,
-        }),
+        selected: ({ theme, variant }) =>
+            variant === 'text'
+                ? { textDecoration: 'underline' }
+                : {
+                      textColor:
+                          theme === 'light'
+                              ? colors.gray_1000
+                              : colors.gray_000,
+                      iconColor:
+                          theme === 'light'
+                              ? colors.gray_1000
+                              : colors.gray_1000,
+                      closeColor:
+                          theme === 'light'
+                              ? colors.gray_1000
+                              : colors.gray_1000,
+                      bgColor:
+                          theme === 'light'
+                              ? colors.gray_000
+                              : colors.gray_1000,
+                  },
         pressed: {
             scale: 1.02,
         },
@@ -137,6 +165,8 @@ export const chipStyleDefinition = defineChipStyles({
             ...font(tokens.font, tokens.fontWeight),
             fontSize: tokens.fontSize,
             color: tokens.textColor,
+            textDecorationLine: tokens.textDecoration,
+            textDecorationColor: tokens.textDecorationColor,
         }),
         icon: (tokens) => ({
             tintColor: tokens.iconColor,

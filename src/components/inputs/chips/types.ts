@@ -31,16 +31,17 @@ export type {
 } from '../text-inputs/shared/types';
 
 /**
- * Layout drives structure (wrapping rows vs a single scrollable line), so its
- * values are fixed — unlike purely visual influences it is not extensible.
+ * Layout drives structure (wrapping rows, a single horizontally scrollable
+ * line, or a vertical stack), so its values are fixed — unlike purely visual
+ * influences it is not extensible.
  */
-export type ChipsLayout = 'wrap' | 'scroll';
+export type ChipsLayout = 'wrap' | 'horizontal' | 'vertical';
 
 export type ChipsStates = 'disabled';
 
 export type ChipsSlotStyles = {
     container: ViewStyle;
-    /** The chip row: the wrapping row or the scroll content. */
+    /** The chip wrapper: the wrapping row, the scroll content or the column. */
     content: ViewStyle;
     header: TextStyle;
     feedback: TextStyle;
@@ -53,7 +54,7 @@ export type ChipsTokens = {
     font: FontRole;
     headerFontWeight: FontWeight;
     feedbackFontWeight: FontWeight;
-    /** Space between chips on a line. */
+    /** Space between adjacent chips. */
     contentGap: number;
     /** Space between the header, chips and feedback. */
     sectionGap: number;
@@ -107,7 +108,10 @@ type ChipsBaseProps<Value, Variant extends string, Theme extends string> = Omit<
     ViewProps,
     'children' | 'style'
 > & {
-    /** Wrapping rows (default) or a single scrollable line. */
+    /**
+     * Wrapping rows (default), a single horizontally scrollable line, or a
+     * vertical stack of content-width chips.
+     */
     layout?: ChipsLayout;
     /**
      * Overrides the ambient theme from StylesProvider for this instance;
@@ -116,6 +120,11 @@ type ChipsBaseProps<Value, Variant extends string, Theme extends string> = Omit<
     theme?: Theme;
     /** Disables the group and every Chip child. */
     disabled?: boolean;
+    /**
+     * Space between chips; overrides the `contentGap` token for this
+     * instance. Header/feedback spacing stays token-driven.
+     */
+    gap?: number;
     /** Default size for Chip children; a chip's own `size` wins. */
     size?: string;
     /** Shorthand for a Header child. */

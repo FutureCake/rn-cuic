@@ -3,7 +3,15 @@ import { View } from 'react-native';
 import { withRenderContainer } from '../helpers/render-container';
 import { Surface, Text } from '../helpers/ui';
 
-const variants = ['title', 'body', 'label', 'caption'] as const;
+const variants = [
+    'title',
+    'statement',
+    'headers',
+    'content',
+    'subContent',
+    'detail',
+    'caption',
+] as const;
 const weights = ['regular', 'medium', 'semibold', 'bold'] as const;
 
 const meta = {
@@ -12,7 +20,7 @@ const meta = {
     decorators: [withRenderContainer],
     args: {
         children: 'The quick brown fox jumps over the lazy dog',
-        variant: 'body',
+        variant: 'statement',
         theme: 'light',
     },
     argTypes: {

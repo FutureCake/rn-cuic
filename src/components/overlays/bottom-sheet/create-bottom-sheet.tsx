@@ -34,30 +34,36 @@ const structural = StyleSheet.create({
  * exists, else fully open), is dismissed by gesture or outside press when
  * allowed, and reports dismissal through `onClose`.
  */
-export function createBottomSheet<Theme extends string>({
+export function createBottomSheet<
+    Variant extends string,
+    Theme extends string,
+>({
+    defaults,
     useStyles,
     useTheme,
-}: BottomSheetBuilderOptions<Theme>) {
+}: BottomSheetBuilderOptions<Variant, Theme>) {
     function BottomSheetRoot({
         onClose,
         closeOnPressOutside = true,
         backdrop = false,
         initialHeight,
         maxHeight,
+        animateWithKeyboard = true,
         minimizedClosable = false,
         showHandleOnMinimized = false,
         onExpandedChange,
         children,
+        variant = defaults.variant,
         theme: themeProp,
         style,
         styleOverrides,
         onLayout,
         ...props
-    }: BottomSheetProps<Theme>) {
+    }: BottomSheetProps<Variant, Theme>) {
         const { theme: ambientTheme } = useTheme();
         const theme = themeProp ?? ambientTheme;
         const { styles, tokens } = useStyles({
-            influences: { theme },
+            influences: { variant, theme },
             overrides: {
                 ...styleOverrides,
                 sheet: [styleOverrides?.sheet, style],
@@ -97,6 +103,8 @@ export function createBottomSheet<Theme extends string>({
             pan,
             sheetAnimatedStyle,
             backdropAnimatedStyle,
+            sheetExiting,
+            backdropExiting,
             onBodyLayout,
             onMinimizedLayout,
             onMinimizedPress,
@@ -104,6 +112,7 @@ export function createBottomSheet<Theme extends string>({
         } = useBottomSheetAnimation({
             initialHeight,
             maxHeight,
+            animateWithKeyboard,
             topSafeArea,
             backdropOpacity,
             showHandle,
@@ -126,6 +135,7 @@ export function createBottomSheet<Theme extends string>({
                         accessibilityRole={outsideCloses ? 'button' : undefined}
                         accessibilityLabel={outsideCloses ? 'Close' : undefined}
                         onPress={outsideCloses ? onOutsidePress : undefined}
+                        exiting={backdrop ? backdropExiting : undefined}
                         style={[
                             structural.backdrop,
                             backdrop && styles.backdrop,
@@ -136,6 +146,7 @@ export function createBottomSheet<Theme extends string>({
                 <GestureDetector gesture={pan}>
                     <Animated.View
                         accessibilityViewIsModal={showOverlay}
+                        exiting={sheetExiting}
                         {...props}
                         style={[
                             structural.sheet,

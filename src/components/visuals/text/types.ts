@@ -17,7 +17,14 @@ import type {
 } from '../../../shared/types';
 
 /** The preset type scale; custom definitions may name any variants. */
-export type TextVariant = 'title' | 'body' | 'label' | 'caption';
+export type TextVariant =
+    | 'title'
+    | 'statement'
+    | 'headers'
+    | 'content'
+    | 'subContent'
+    | 'detail'
+    | 'caption';
 /** Named weights; omitted, the variant's own weight applies. */
 export type TextWeight = 'regular' | 'medium' | 'semibold' | 'bold';
 /** Text has no runtime states. */
@@ -32,7 +39,6 @@ export type TextTokens = {
     font: FontRole;
     fontWeight: FontWeight;
     fontSize: number;
-    lineHeight: number;
     letterSpacing: number;
     color: ColorValue;
 };

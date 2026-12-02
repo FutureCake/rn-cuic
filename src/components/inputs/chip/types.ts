@@ -21,9 +21,10 @@ import type {
 } from '../../../shared/types';
 
 /**
- * Corners: `square` keeps a modest radius, `pill` is fully rounded.
+ * Corners: `square` keeps a modest radius, `pill` is fully rounded. `text`
+ * renders bare text (no padding, border or fill) and underlines when selected.
  */
-export type ChipVariant = 'square' | 'pill';
+export type ChipVariant = 'square' | 'pill' | 'text';
 export type ChipSize = Extract<SizeScale, 's' | 'm' | 'l' | 'xl'>;
 /** Declaration order is precedence: disabled wins over pressed over selected. */
 export type ChipStates = 'selected' | 'pressed' | 'disabled';
@@ -60,6 +61,9 @@ export type ChipTokens = {
     borderColor: ColorValue;
     iconColor: ColorValue;
     closeColor: ColorValue;
+    textDecoration: TextStyle['textDecorationLine'];
+    /** iOS only; Android draws the decoration in the text color. */
+    textDecorationColor: ColorValue;
     /** Container scale transform; used for pressed feedback. */
     scale: number;
     /** Container opacity; used for disabled feedback. */

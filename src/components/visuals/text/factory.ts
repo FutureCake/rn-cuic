@@ -35,7 +35,7 @@ export function textFactory(config?: {
 }): UIComponentDescriptor<StyleDefinitionShape, ThemeMode, unknown> {
     const definition: StyleDefinitionShape =
         config?.definition ?? textStyleDefinition;
-    const defaults = config?.defaults ?? { variant: 'body' };
+    const defaults = config?.defaults ?? { variant: 'statement' };
     return {
         definition,
         build: ({ useStyles, useTheme }) =>

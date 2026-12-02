@@ -21,77 +21,13 @@ import { modalFactory } from '../../src/components/overlays/modal';
 import { iconFactory } from '../../src/components/visuals/icon';
 import { progressIndicatorFactory } from '../../src/components/visuals/progress-indicator';
 import { surfaceFactory } from '../../src/components/visuals/surface';
-import {
-    defineTextStyles,
-    textFactory,
-} from '../../src/components/visuals/text';
+import { textFactory } from '../../src/components/visuals/text';
 import { createUI } from '../../src/core';
-
-const typePalette = {
-    light: { text: '#222222', muted: '#6B6B70' },
-    dark: { text: '#F2F2F5', muted: '#A0A0A8' },
-} as const;
 
 /**
  * A custom type scale: the preset's four steps plus a `code` variant on a
  * custom `code` font role (declared in createUI `fonts` below).
  */
-const customTextDefinition = defineTextStyles({
-    defaultTokens: {
-        font: 'default',
-        fontWeight: 400,
-        fontSize: 16,
-        lineHeight: 24,
-        letterSpacing: 0,
-        color: typePalette.light.text,
-    },
-    influenceResolvers: {
-        theme: {
-            light: { color: typePalette.light.text },
-            dark: { color: typePalette.dark.text },
-        },
-        variant: {
-            title: {
-                fontWeight: 700,
-                fontSize: 28,
-                lineHeight: 34,
-            },
-            body: {},
-            label: { fontWeight: 500, fontSize: 14, lineHeight: 20 },
-            caption: ({ theme }) => ({
-                fontSize: 12,
-                lineHeight: 16,
-                color: typePalette[theme].muted,
-            }),
-            code: { font: 'code', fontSize: 14, lineHeight: 20 },
-        },
-        weight: {
-            regular: { fontWeight: 400 },
-            medium: { fontWeight: 500 },
-            semibold: { fontWeight: 600 },
-            bold: { fontWeight: 700 },
-        },
-    },
-    stateResolvers: {},
-    slotStyles: {
-        text: (tokens, { font }) => ({
-            ...font(tokens.font, tokens.fontWeight),
-            fontSize: tokens.fontSize,
-            lineHeight: tokens.lineHeight,
-            letterSpacing: tokens.letterSpacing,
-            color: tokens.color,
-        }),
-    },
-    transition: {
-        transitionProperty: ['color', 'fontSize', 'lineHeight'],
-        transitionDuration: 499,
-    },
-});
-
-// One selective family: custom Button and Text definitions, presets for the
-// rest.
-// Importing only the factories the app uses keeps the rest of the library
-// out of the bundle.
 const {
     BottomSheet,
     Button,
@@ -112,20 +48,6 @@ const {
     useTheme,
 } = createUI({
     theme: 'light',
-    // iOS-bundled faces, so the example needs no font assets. Apps load their
-    // own fonts (e.g. expo-font) and pass the registered names here.
-    // fonts: {
-    //     // One face per weight: weights resolve to the nearest face.
-    //     default: {
-    //         400: 'AvenirNext-Regular',
-    //         500: 'AvenirNext-Medium',
-    //         600: 'AvenirNext-DemiBold',
-    //         700: 'AvenirNext-Bold',
-    //     },
-    //     // A custom role, used by the Text `code` variant. A natively
-    //     // registered family: fontWeight passes through.
-    //     code: 'Menlo',
-    // },
     components: {
         BottomSheet: bottomSheetFactory(),
         Button: buttonFactory(),
@@ -136,10 +58,7 @@ const {
         OTPField: otpFieldFactory(),
         ProgressIndicator: progressIndicatorFactory(),
         Surface: surfaceFactory(),
-        Text: textFactory({
-            definition: customTextDefinition,
-            defaults: { variant: 'body' },
-        }),
+        Text: textFactory(),
         Toggle: toggleFactory(),
         Switch: switchFactory(),
         TextField: textFieldFactory(),
@@ -224,12 +143,13 @@ function Showcase() {
     return (
         <Surface variant="neutral" style={styles.screen}>
             <ScrollView
+                keyboardDismissMode="interactive"
                 style={styles.screen}
                 contentContainerStyle={[styles.container, { paddingTop: top }]}
             >
                 <VStack padding={8} spacing={8} style={styles.row}>
                     <HStack spacing={8}>
-                        <Text>Dark theme</Text>
+                        <Text variant="content">Dark theme</Text>
                         <Toggle
                             active={dark}
                             onChange={(next) =>
@@ -245,7 +165,7 @@ function Showcase() {
 
                 <VStack spacing={8}>
                     <Text variant="title">Typography</Text>
-                    <Text>
+                    <Text variant="statement">
                         Body copy in Avenir Next with a{' '}
                         <Text weight="bold">bold nested span</Text> that
                         inherits the rest.
@@ -257,11 +177,11 @@ function Showcase() {
                             </Text>
                         ))}
                     </HStack>
-                    <Text variant="label">Label</Text>
+                    <Text variant="content">Label</Text>
                     <Text variant="caption">
                         Caption text, muted per theme.
                     </Text>
-                    <Text variant="code">createUI({'{ fonts }'})</Text>
+                    <Text variant="detail">createUI({'{ fonts }'})</Text>
                 </VStack>
 
                 <Switch
@@ -271,6 +191,8 @@ function Showcase() {
                 />
 
                 <Chips
+                    gap={16}
+                    layout="vertical"
                     selectionMode="multi"
                     header="Topics"
                     feedback="Pick what lands in your inbox."
@@ -279,26 +201,19 @@ function Showcase() {
                 >
                     {topics.map((topic) => (
                         <Chip
-                            variant="square"
-                            size="s"
+                            size="m"
+                            variant="pill"
                             key={topic}
                             value={topic}
                             text={topic}
                         />
                     ))}
-                    <Chip
-                        variant="square"
-                        size="xl"
-                        value="with icons"
-                        text="AAA"
-                        onClose={() => {}}
-                        icon={require('../assets/cup.png')}
-                    />
                 </Chips>
 
                 <TextField
                     header="Email"
                     placeholder="you@example.com"
+                    keyboardType="numeric"
                     value={email}
                     onChangeText={setEmail}
                     autoCapitalize="none"
@@ -377,7 +292,7 @@ function Showcase() {
                         <WizardProgress />
                         {onboardingSteps.map((copy, index) => (
                             <Wizard.Step key={copy}>
-                                <Text variant="label">Step {index + 1}</Text>
+                                <Text variant="headers">Step {index + 1}</Text>
                                 <Text>{copy}</Text>
                             </Wizard.Step>
                         ))}
@@ -387,12 +302,10 @@ function Showcase() {
 
                 <VStack spacing={16}>
                     <Button
-                        icon={require('../assets/cup.png')}
                         variant="solid"
-                        shape="hug"
-                        size="xl"
-                        // text="Open"
-                        onPress={() => setSheetOpen(true)}
+                        size="l"
+                        text="toggle bottom sheet"
+                        onPress={() => setSheetOpen((prev) => !prev)}
                     />
 
                     <Button
@@ -405,6 +318,9 @@ function Showcase() {
 
             {sheetOpen && (
                 <BottomSheet
+                    // backdrop
+                    animateWithKeyboard={true}
+                    variant="floating"
                     minimizedClosable={false}
                     onClose={() => setSheetOpen(false)}
                     showHandleOnMinimized

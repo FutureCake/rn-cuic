@@ -1,12 +1,8 @@
+import { colors, fontSizes } from '../../../pre-cooked/amitges/style-consts';
 import { defineTextStyles } from './define-styles';
 
-const palette = {
-    light: { text: '#222222', muted: '#6B6B70' },
-    dark: { text: '#F2F2F5', muted: '#A0A0A8' },
-} as const;
-
 /**
- * Default preset: a four-step type scale on the `default` font role. Color
+ * Default preset: a seven-step type scale on the `default` font role. Color
  * and size changes animate, so theme switches fade instead of snapping.
  */
 export const textStyleDefinition = defineTextStyles({
@@ -14,28 +10,39 @@ export const textStyleDefinition = defineTextStyles({
         font: 'default',
         fontWeight: 400,
         fontSize: 16,
-        lineHeight: 24,
         letterSpacing: 0,
-        color: palette.light.text,
+        color: colors.gray_000,
     },
     influenceResolvers: {
         theme: {
-            light: { color: palette.light.text },
-            dark: { color: palette.dark.text },
+            light: { color: colors.gray_000 },
+            dark: { color: colors.gray_1000 },
         },
         variant: {
             title: {
                 fontWeight: 700,
-                fontSize: 28,
-                lineHeight: 34,
+                fontSize: fontSizes.primary,
             },
-            body: {},
-            label: { fontWeight: 500, fontSize: 14, lineHeight: 20 },
-            caption: ({ theme }) => ({
-                fontSize: 12,
-                lineHeight: 16,
-                color: palette[theme].muted,
-            }),
+            statement: {
+                fontWeight: 500,
+                fontSize: fontSizes.primary,
+            },
+            headers: {
+                fontWeight: 500,
+                fontSize: fontSizes.descriptorL,
+            },
+            content: {
+                fontSize: fontSizes.descriptorM,
+            },
+            subContent: {
+                fontSize: fontSizes.descriptorS,
+            },
+            detail: {
+                fontSize: fontSizes.detailL,
+            },
+            caption: {
+                fontSize: fontSizes.detailS,
+            },
         },
         weight: {
             regular: { fontWeight: 400 },
@@ -49,13 +56,12 @@ export const textStyleDefinition = defineTextStyles({
         text: (tokens, { font }) => ({
             ...font(tokens.font, tokens.fontWeight),
             fontSize: tokens.fontSize,
-            lineHeight: tokens.lineHeight,
             letterSpacing: tokens.letterSpacing,
             color: tokens.color,
         }),
     },
     transition: {
-        transitionProperty: ['color', 'fontSize', 'lineHeight'],
+        transitionProperty: ['color', 'fontSize'],
         transitionDuration: 499,
     },
 });

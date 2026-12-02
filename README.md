@@ -267,7 +267,6 @@ const textDefinition = defineTextStyles({
         font: 'default',
         fontWeight: 400,
         fontSize: 16,
-        lineHeight: 24,
         letterSpacing: 0,
         color: '#222',
     },
@@ -275,7 +274,7 @@ const textDefinition = defineTextStyles({
         theme: { light: {}, dark: { color: '#F2F2F5' } },
         variant: {
             body: {},
-            code: { font: 'code', fontSize: 14, lineHeight: 20 },
+            code: { font: 'code', fontSize: 14 },
         },
         weight: { regular: { fontWeight: 400 }, bold: { fontWeight: 700 } },
     },
@@ -284,7 +283,6 @@ const textDefinition = defineTextStyles({
         text: (tokens, { font }) => ({
             ...font(tokens.font, tokens.fontWeight),
             fontSize: tokens.fontSize,
-            lineHeight: tokens.lineHeight,
             letterSpacing: tokens.letterSpacing,
             color: tokens.color,
         }),

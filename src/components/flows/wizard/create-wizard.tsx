@@ -13,8 +13,13 @@ import { clampStep, splitChildren } from './utils';
 
 /** Structural only; visuals belong to the slot styles. */
 const structural = StyleSheet.create({
-    // Clips the sliding steps to the step area.
-    viewport: { overflow: 'hidden' },
+    // Clips the sliding steps to the step area. `scroll` clips like
+    // `hidden`, but Yoga stops capping children at a fixed-height parent's
+    // height only for `scroll`. With `hidden`, the active step is measured
+    // against the animating height: iOS lays out only the text lines that
+    // fit, the step reports a height just above the current one, and the
+    // step area grows a line at a time, restarting its timing every time.
+    viewport: { overflow: 'scroll' },
 });
 
 /**

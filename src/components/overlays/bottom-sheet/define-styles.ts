@@ -5,25 +5,48 @@ import type {
     BottomSheetTokens,
 } from './types';
 
+/** One value map; callbacks receive the other influences, never their own. */
+type InfluenceValueMap<
+    Values extends string,
+    OwnKey extends keyof BottomSheetInfluences,
+    Variant extends string,
+    Theme extends string,
+> = {
+    [Value in Values]: TokenValue<
+        BottomSheetTokens,
+        Omit<BottomSheetInfluences<Variant, Theme>, OwnKey>
+    >;
+};
+
 /**
  * The single authoring path for BottomSheet style definitions. Supported
- * theme names are inferred from the resolver map; use an empty entry
- * (`day: {}`) for a name that needs no token overrides.
+ * variant and theme names are inferred from the resolver maps; use an empty
+ * entry (`day: {}`) for a name that needs no token overrides.
+ * Resolvers apply in declaration order, so later influences win.
  */
-export function defineBottomSheetStyles<Theme extends string>(
+export function defineBottomSheetStyles<
+    Variant extends string,
+    Theme extends string,
+>(
     definition: Omit<
-        BottomSheetStyleDefinition<NoInfer<Theme>>,
+        BottomSheetStyleDefinition<NoInfer<Variant>, NoInfer<Theme>>,
         'influenceResolvers'
     > & {
         influenceResolvers: {
-            theme: {
-                [Value in Theme]: TokenValue<
-                    BottomSheetTokens,
-                    Omit<BottomSheetInfluences<NoInfer<Theme>>, 'theme'>
-                >;
-            };
+            variant: InfluenceValueMap<
+                Variant,
+                'variant',
+                NoInfer<Variant>,
+                NoInfer<Theme>
+            >;
+            theme: InfluenceValueMap<
+                Theme,
+                'theme',
+                NoInfer<Variant>,
+                NoInfer<Theme>
+            >;
         };
     }
-): BottomSheetStyleDefinition<Theme> {
+): BottomSheetStyleDefinition<Variant, Theme> {
     return definition;
 }

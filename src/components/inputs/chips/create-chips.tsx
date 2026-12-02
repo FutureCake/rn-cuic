@@ -40,8 +40,9 @@ type ControlledChipProps = Pick<
 
 /** Structural layout; visual styling belongs to the slot styles. */
 const structural = StyleSheet.create({
-    row: { flexDirection: 'row' },
-    wrap: { flexWrap: 'wrap' },
+    wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+    horizontal: { flexDirection: 'row' },
+    vertical: { flexDirection: 'column', alignItems: 'flex-start' },
     scroll: { flexGrow: 0 },
 });
 
@@ -74,6 +75,7 @@ export function createChips<Variant extends string, Theme extends string>({
         theme: themeProp,
         disabled,
         size,
+        gap,
         header,
         feedback,
         selectionMode = 'single',
@@ -107,6 +109,10 @@ export function createChips<Variant extends string, Theme extends string>({
             overrides: {
                 ...styleOverrides,
                 container: [styleOverrides?.container, style],
+                content: [
+                    styleOverrides?.content,
+                    gap !== undefined && { gap },
+                ],
             },
         });
 
@@ -189,7 +195,11 @@ export function createChips<Variant extends string, Theme extends string>({
             };
             return cloneElement(child, injected);
         };
-        const renderedChips = chips.map(controlChip);
+        const content = (
+            <Animated.View style={[structural[layout], styles.content]}>
+                {chips.map(controlChip)}
+            </Animated.View>
+        );
 
         return (
             <ContextProvider
@@ -200,28 +210,16 @@ export function createChips<Variant extends string, Theme extends string>({
                         (header !== undefined && (
                             <ChipsHeader>{header}</ChipsHeader>
                         ))}
-                    {layout === 'scroll' ? (
+                    {layout === 'horizontal' ? (
                         <Animated.ScrollView
                             horizontal
                             showsHorizontalScrollIndicator={false}
                             style={structural.scroll}
                         >
-                            <Animated.View
-                                style={[structural.row, styles.content]}
-                            >
-                                {renderedChips}
-                            </Animated.View>
+                            {content}
                         </Animated.ScrollView>
                     ) : (
-                        <Animated.View
-                            style={[
-                                structural.row,
-                                structural.wrap,
-                                styles.content,
-                            ]}
-                        >
-                            {renderedChips}
-                        </Animated.View>
+                        content
                     )}
                     {slots.Feedback ?? (
                         <ChipsFeedback>{feedbackMessage}</ChipsFeedback>
