@@ -1,4 +1,7 @@
-import { createStylesManager } from './providers-and-hooks/styles-manager';
+import {
+    createStylesManager,
+    type StylesManager,
+} from './providers-and-hooks/styles-manager';
 import type { StyleDefinitionShape } from './providers-and-hooks/styles-manager/types';
 import type { Fonts } from './shared/types';
 
@@ -36,6 +39,20 @@ type BuiltComponentOf<Descriptor> = Descriptor extends {
     ? Component
     : never;
 
+/** The family createUI returns: each built component plus its provider and hooks. */
+export type UIFamily<
+    Components extends Record<
+        string,
+        UIComponentDescriptor<StyleDefinitionShape, Theme, unknown>
+    >,
+    Theme extends string,
+> = {
+    [Key in keyof Components]: BuiltComponentOf<Components[Key]>;
+} & StylesManager<
+    { [Key in keyof Components]: Components[Key]['definition'] },
+    Theme
+>;
+
 /**
  * Create once at module scope, passing a descriptor per component the app
  * uses. Returned components and hooks use this instance's provider, not
@@ -63,14 +80,7 @@ export function createUI<
             string,
             UIComponentDescriptor<StyleDefinitionShape, Theme, unknown>
         >;
-}): {
-    [Key in keyof Components]: BuiltComponentOf<Components[Key]>;
-} & ReturnType<
-    typeof createStylesManager<
-        { [Key in keyof Components]: Components[Key]['definition'] },
-        Theme
-    >
->;
+}): UIFamily<Components, Theme>;
 export function createUI(config: {
     theme: string;
     fonts?: Fonts;

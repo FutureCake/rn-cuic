@@ -6,10 +6,10 @@ component families when you need your own variant, size, and theme vocabularies.
 
 ## Installation
 
-rn-cuic uses React Native Gesture Handler 2, Reanimated 4, and React Native
-Worklets. These are peer dependencies so the consuming app owns the native
-versions; they are not bundled into the library. Reanimated 4 requires React
-Native's New Architecture.
+rn-cuic uses React Native Gesture Handler 2, Reanimated 4, React Native
+Worklets, and React Native Keyboard Controller. These are peer dependencies so
+the consuming app owns the native versions; they are not bundled into the
+library. Reanimated 4 requires React Native's New Architecture.
 
 ### Expo
 
@@ -17,8 +17,11 @@ Install rn-cuic, then let Expo select SDK-compatible native dependencies:
 
 ```sh
 npm install rn-cuic
-npx expo install react-native-gesture-handler react-native-reanimated react-native-worklets
+npx expo install react-native-gesture-handler react-native-reanimated react-native-worklets react-native-keyboard-controller
 ```
+
+Keyboard Controller is a native module, so it needs a development build
+(`npx expo run:ios` / `npx expo run:android`); it does not run in Expo Go.
 
 With `babel-preset-expo`, the Worklets Babel plugin is configured automatically.
 The example app uses Expo SDK 57 with Gesture Handler 2.32, Reanimated 4.5.1,
@@ -27,7 +30,7 @@ and Worklets 0.10.1.
 ### React Native without Expo
 
 ```sh
-npm install rn-cuic react-native-gesture-handler@^2.32.0 react-native-reanimated@^4.5.1 react-native-worklets@~0.10.1
+npm install rn-cuic react-native-gesture-handler@^2.32.0 react-native-reanimated@^4.5.1 react-native-worklets@~0.10.1 react-native-keyboard-controller@^1.23.0
 cd ios && bundle exec pod install
 ```
 
@@ -39,15 +42,19 @@ for React Native and Worklets version compatibility.
 ### App root
 
 Wrap your app in `GestureHandlerRootView`, keeping `flex: 1` so it fills the
-screen:
+screen, and `KeyboardProvider`, which BottomSheet and Modal use to follow the
+keyboard:
 
 ```tsx
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 export default function App() {
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
-            {/* Your app and rn-cuic components */}
+            <KeyboardProvider>
+                {/* Your app and rn-cuic components */}
+            </KeyboardProvider>
         </GestureHandlerRootView>
     );
 }
@@ -100,14 +107,62 @@ an optional per-instance `theme`, and the native `Pressable` props:
 | Quieter action inside a card or row | `variant="ghost" shape="pill" size="s"` |
 | Inline text link | `variant="text"` with any `size` |
 
- Pressed/disabled styling and animated style
-transitions are built in. Components and hooks throw when used outside their
-matching `StylesProvider`.
+Pressed/disabled styling and animated style transitions are built in.
+Components and hooks throw when used outside their matching `StylesProvider`.
+
+## Components
+
+| Component | Factory | Subpath |
+| --- | --- | --- |
+| Button | `buttonFactory` | `rn-cuic/button` |
+| Chip | `chipFactory` | `rn-cuic/chip` |
+| Chips (chip group) | `chipsFactory` | `rn-cuic/chips` |
+| Toggle | `toggleFactory` | `rn-cuic/toggle` |
+| Switch | `switchFactory` | `rn-cuic/switch` |
+| TextField | `textFieldFactory` | `rn-cuic/text-field` |
+| TextArea | `textAreaFactory` | `rn-cuic/text-area` |
+| OTPField | `otpFieldFactory` | `rn-cuic/otp` |
+| Text | `textFactory` | `rn-cuic/text` |
+| Icon | `iconFactory` | `rn-cuic/icon` |
+| Surface | `surfaceFactory` | `rn-cuic/surface` |
+| ProgressIndicator | `progressIndicatorFactory` | `rn-cuic/progress-indicator` |
+| BottomSheet | `bottomSheetFactory` | `rn-cuic/bottom-sheet` |
+| Modal | `modalFactory` | `rn-cuic/modal` |
+| Notifications | `notificationsFactory` | `rn-cuic/notifications` |
+| Wizard (multi-step flow, with `useWizard`) | `wizardFactory` | `rn-cuic/wizard` |
+
+Register each one you use in `createUI` (`components: { Modal: modalFactory() }`)
+and take it from the returned family. Each factory has a matching
+`define<Component>Styles` helper for custom definitions.
+
+The layout primitives `Box`, `HStack`, `VStack`, and `ZStack` (from
+`rn-cuic/box` and `rn-cuic/stacks`) are plain components: import them directly,
+no `createUI` registration needed. Stacks take a `spacing` prop for the gap
+between children.
 
 ## Zero setup: `rn-cuic/amitges`
 
 To skip `createUI` entirely, import the ready-made family. Every component
-comes with its preset, the system font, and a `'light'` initial theme:
+comes with its preset, the Inter font, and a `'light'` initial theme.
+
+The app has to load Inter itself, registered under the names in the exported
+`fontFaces`: `Inter-Regular` (400), `Inter-Medium` (500), `Inter-SemiBold`
+(600), and `Inter-Bold` (700). Until they are loaded, text falls back to the
+system font. With Expo, download the static Inter `.ttf` files and load them
+before rendering:
+
+```tsx
+import { useFonts } from 'expo-font';
+
+const [fontsLoaded] = useFonts({
+    'Inter-Regular': require('./assets/fonts/Inter-Regular.ttf'),
+    'Inter-Medium': require('./assets/fonts/Inter-Medium.ttf'),
+    'Inter-SemiBold': require('./assets/fonts/Inter-SemiBold.ttf'),
+    'Inter-Bold': require('./assets/fonts/Inter-Bold.ttf'),
+});
+```
+
+Then use the components:
 
 ```tsx
 import { Button, StylesProvider, Text, VStack } from 'rn-cuic/amitges';
@@ -125,8 +180,10 @@ export function App() {
 ```
 
 `StylesProvider` still takes `theme` and per-component `styles` overrides.
-This entry bundles every component, though. For custom definitions, `fonts`,
-or a smaller bundle, call `createUI` yourself.
+The entry also exports the layout primitives, `useWizard`, and the design
+constants it is built from (`colors`, `spacings`, `radii`, `fontSizes`,
+`fontFaces`). It bundles every component, though. For custom definitions, a
+different font, or a smaller bundle, call `createUI` yourself.
 
 ## Smaller bundles: subpath imports
 
@@ -148,10 +205,10 @@ const { Button, StylesProvider } = createUI({
 
 A factory with no arguments selects the preset; pass `{ definition, defaults }`
 for a custom family. `rn-cuic/core` exports `createUI`, the styles manager, and
-the shared utilities; `rn-cuic/button`, `rn-cuic/chip`, `rn-cuic/toggle`,
-`rn-cuic/switch`, `rn-cuic/text-field`, and `rn-cuic/text` each export their
-factory,
-`define<Component>Styles`, the preset definition, and all component types.
+the shared utilities. Every component subpath in the
+[Components](#components) table exports that component's factory,
+`define<Component>Styles`, the preset definition, and all its types;
+`rn-cuic/box` and `rn-cuic/stacks` export the layout primitives.
 
 ## Theming
 
@@ -239,8 +296,9 @@ const { Button, Text, StylesProvider } = createUI({
 
 ### Text
 
-`textFactory()` adds a themed Text. Its preset type scale is `variant`
-(`title | body | label | caption`, default `body`), with an optional `weight`
+`textFactory()` adds a themed Text. Its preset type scale is `variant`, from
+largest to smallest `title | statement | headers | content | subContent |
+detail | caption` (default `statement`), with an optional `weight`
 (`regular | medium | semibold | bold`) and `color`:
 
 ```tsx
@@ -260,7 +318,7 @@ where the variant map is the type scale (variant and weight names are inferred,
 as with `defineButtonStyles`):
 
 ```tsx
-import { defineTextStyles, textFactory } from 'rn-cuic';
+import { createUI, defineTextStyles, textFactory } from 'rn-cuic';
 
 const textDefinition = defineTextStyles({
     defaultTokens: {
@@ -337,7 +395,7 @@ its default:
         Button: {
             defaultTokens: { radius: 24 },
             influenceResolvers: {
-                variant: { secondary: { textColor: '#4338ca' } },
+                variant: { outline: { textColor: '#4338ca' } },
             },
         },
     }}
@@ -346,9 +404,9 @@ its default:
 </StylesProvider>
 ```
 
-Merging is per section entry: the `variant.secondary` resolver above replaces
-the default secondary resolver, while `variant.primary`, all sizes, themes, and
-state resolvers stay default. Overrides can change styling, not the allowed
+Merging is per section entry: the `variant.outline` resolver above replaces
+the default outline resolver, while the other variants, all shapes, sizes,
+themes, and state resolvers stay default. Overrides can change styling, not the allowed
 prop values or defaults.
 
 ### 3. Per family: a custom definition
@@ -360,13 +418,13 @@ size, and theme names — next section.
 
 `createUI` builds an independent family: a `Button` bound to your definition,
 plus its own `StylesProvider`, `useTheme`, and `useResolveComponentStyles`.
-For Button it customizes the allowed **values** of the fixed `variant`, `size`,
-and `theme` props, not their names. Tokens, states (`pressed`/`disabled`),
+For Button it customizes the allowed **values** of the fixed `variant`,
+`shape`, `size`, and `theme` props, not their names. Tokens, states (`pressed`/`disabled`),
 slots (`container`/`text`/`icon`), and native behavior stay fixed.
 
 Define and re-export a family once, **at module scope**, never inside a
 component. `defineButtonStyles` infers the value unions from the keys of the
-required `variant`, `size`, and `theme` resolver maps. Every supported value
+required `variant`, `shape`, `size`, and `theme` resolver maps. Every supported value
 needs an entry; `{}` declares one without token overrides.
 
 ```tsx
@@ -384,7 +442,6 @@ export const buttonDefinition = defineButtonStyles({
         radius: 12,
         bgColor: '#4f46e5',
         textColor: '#ffffff',
-        iconColor: '#ffffff',
     },
     influenceResolvers: {
         variant: {
@@ -392,8 +449,11 @@ export const buttonDefinition = defineButtonStyles({
             outline: ({ theme }) => ({
                 bgColor: 'transparent',
                 textColor: theme === 'day' ? '#4338ca' : '#c7d2fe',
-                iconColor: theme === 'day' ? '#4338ca' : '#c7d2fe',
             }),
+        },
+        shape: {
+            wide: { alignSelf: 'stretch' },
+            compact: { alignSelf: 'flex-start' },
         },
         size: {
             // A size resolver reads the other influences, not its own.
@@ -409,7 +469,6 @@ export const buttonDefinition = defineButtonStyles({
             night: {
                 bgColor: '#c7d2fe',
                 textColor: '#111827',
-                iconColor: '#111827',
             },
         },
     },
@@ -425,7 +484,6 @@ export const buttonDefinition = defineButtonStyles({
         disabled: {
             bgColor: '#e5e7eb',
             textColor: '#9ca3af',
-            iconColor: '#9ca3af',
         },
     },
     slotStyles: buttonStyleDefinition.slotStyles,
@@ -441,14 +499,14 @@ export const {
     components: {
         Button: buttonFactory({
             definition: buttonDefinition,
-            defaults: { variant: 'solid', size: 'compact' },
+            defaults: { variant: 'solid', shape: 'wide', size: 'compact' },
         }),
     },
 });
 ```
 
 `theme` is the family's initial ambient theme; `defaults` fill in omitted
-`variant`/`size` props. All are checked against the definition's inferred value
+`variant`/`shape`/`size` props. All are checked against the definition's inferred value
 unions. Use the family's own provider and compound parts:
 
 ```tsx
@@ -530,7 +588,7 @@ effective `pressed`/`disabled` state:
             <SaveSvg
                 width={tokens.iconSize}
                 height={tokens.iconSize}
-                fill={tokens.iconColor}
+                fill={tokens.textColor}
             />
         )}
     </Button.Icon>

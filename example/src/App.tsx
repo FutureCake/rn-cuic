@@ -6,24 +6,24 @@ import {
     SafeAreaProvider,
     useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { useWizard, wizardFactory } from '../../src/components/flows/wizard';
-import { buttonFactory } from '../../src/components/inputs/button';
-import { chipFactory } from '../../src/components/inputs/chip';
-import { chipsFactory } from '../../src/components/inputs/chips';
-import { switchFactory } from '../../src/components/inputs/switch';
-import { otpFieldFactory } from '../../src/components/inputs/text-inputs/otp';
-import { textAreaFactory } from '../../src/components/inputs/text-inputs/text-area';
-import { textFieldFactory } from '../../src/components/inputs/text-inputs/text-field';
-import { toggleFactory } from '../../src/components/inputs/toggle';
-import { HStack, VStack } from '../../src/components/layouts/stacks';
-import { bottomSheetFactory } from '../../src/components/overlays/bottom-sheet';
-import { modalFactory } from '../../src/components/overlays/modal';
-import { notificationsFactory } from '../../src/components/overlays/notifications';
-import { iconFactory } from '../../src/components/visuals/icon';
-import { progressIndicatorFactory } from '../../src/components/visuals/progress-indicator';
-import { surfaceFactory } from '../../src/components/visuals/surface';
-import { textFactory } from '../../src/components/visuals/text';
-import { createUI } from '../../src/core';
+import { bottomSheetFactory } from 'rn-cuic/bottom-sheet';
+import { buttonFactory } from 'rn-cuic/button';
+import { chipFactory } from 'rn-cuic/chip';
+import { chipsFactory } from 'rn-cuic/chips';
+import { createUI } from 'rn-cuic/core';
+import { iconFactory } from 'rn-cuic/icon';
+import { modalFactory } from 'rn-cuic/modal';
+import { notificationsFactory } from 'rn-cuic/notifications';
+import { otpFieldFactory } from 'rn-cuic/otp';
+import { progressIndicatorFactory } from 'rn-cuic/progress-indicator';
+import { HStack, VStack } from 'rn-cuic/stacks';
+import { surfaceFactory } from 'rn-cuic/surface';
+import { switchFactory } from 'rn-cuic/switch';
+import { textFactory } from 'rn-cuic/text';
+import { textAreaFactory } from 'rn-cuic/text-area';
+import { textFieldFactory } from 'rn-cuic/text-field';
+import { toggleFactory } from 'rn-cuic/toggle';
+import { useWizard, wizardFactory } from 'rn-cuic/wizard';
 
 /**
  * A custom type scale: the preset's four steps plus a `code` variant on a
