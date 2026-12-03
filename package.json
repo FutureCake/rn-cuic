@@ -150,14 +150,15 @@
         "type": "git",
         "url": "git+https://github.com/FutureCake/rn-cuic.git"
     },
-    "author": "FutureCake <thomas.c.hoek+cuic@gmail.com> (https://www.github.com/FutureCake)",
+    "author": "FutureCake (https://www.github.com/FutureCake)",
     "license": "MIT",
     "bugs": {
         "url": "https://github.com/FutureCake/rn-cuic/issues"
     },
     "homepage": "https://github.com/FutureCake/rn-cuic#readme",
     "publishConfig": {
-        "registry": "https://registry.npmjs.org/"
+        "registry": "https://registry.npmjs.org/",
+        "access": "public"
     },
     "devDependencies": {
         "@babel/core": "^7.29.7",
