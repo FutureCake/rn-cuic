@@ -30,9 +30,14 @@ and Worklets 0.10.1.
 ### React Native without Expo
 
 ```sh
-npm install rn-cuic react-native-gesture-handler@^2.32.0 react-native-reanimated@^4.5.1 react-native-worklets@~0.10.1 react-native-keyboard-controller@^1.23.0
+npm install rn-cuic react-native-gesture-handler react-native-reanimated react-native-worklets react-native-keyboard-controller
 cd ios && bundle exec pod install
 ```
+
+rn-cuic supports Gesture Handler 2.32+ and 3.x, Reanimated 4.5.1+, Worklets 0.10.1+
+and Keyboard Controller 1.22+. Each Reanimated release requires one Worklets minor
+(for example Reanimated 4.5 → Worklets 0.10, 4.8 → 0.14), so install the Worklets
+version listed in your Reanimated version's `peerDependencies`.
 
 Add `react-native-worklets/plugin` **last** in your app's Babel `plugins` array
 (not the legacy `react-native-reanimated/plugin`). Follow the
