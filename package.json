@@ -1,6 +1,6 @@
 {
     "name": "rn-cuic",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "description": "customizable ui components for react native",
     "main": "./lib/module/index.js",
     "types": "./lib/typescript/src/index.d.ts",
