@@ -111,8 +111,9 @@ export type FieldBaseProps<
     style?: StyleProp<ViewStyle>;
     styleOverrides?: StyleOverrides<SlotStyles>;
     /**
-     * Compose the Header, Input and Feedback slots in render order; parts
-     * that are omitted fall back to their defaults.
+     * Only the component's slots; they always render in a fixed order
+     * (header above the input, feedback below). Parts that are omitted fall
+     * back to their defaults; any other child throws.
      */
     children?: ReactNode;
 };

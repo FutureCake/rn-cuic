@@ -122,8 +122,9 @@ type OTPFieldOwnedInputProps =
     | 'caretHidden';
 
 /**
- * Compose OTPField.Header, OTPField.Cells and OTPField.Feedback in render
- * order via children; parts that are omitted fall back to their defaults.
+ * Compose OTPField.Header, OTPField.Cells and OTPField.Feedback via children; they
+ * always render header → cells → feedback, whatever their order. Parts that
+ * are omitted fall back to their defaults; any other child throws.
  * `value`/`onChangeText` are optional: without `value` the code is kept
  * internally (seeded by `defaultValue`).
  */

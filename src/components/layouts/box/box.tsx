@@ -21,7 +21,9 @@ export type BoxPadding =
 export type BoxProps = Omit<ViewProps, 'style' | 'children'> & {
     /** Inner padding: a number for all sides, or any mix of `x`/`y`/sides. */
     padding?: BoxPadding;
-    /** Extra styles merged after the box's own padding. */
+    /** Flex factor of the box; defaults to 1 (fill the available space). */
+    flex?: ViewStyle['flex'];
+    /** Extra styles merged after the box's own flex and padding. */
     style?: StyleProp<ViewStyle>;
     children?: ReactNode;
 };
@@ -45,9 +47,15 @@ function resolvePadding(
 }
 
 /** Plain container that applies padding around its children. */
-export function Box({ padding, style, children, ...viewProps }: BoxProps) {
+export function Box({
+    padding,
+    flex = 1,
+    style,
+    children,
+    ...viewProps
+}: BoxProps) {
     return (
-        <View {...viewProps} style={[resolvePadding(padding), style]}>
+        <View {...viewProps} style={[{ flex }, resolvePadding(padding), style]}>
             {children}
         </View>
     );

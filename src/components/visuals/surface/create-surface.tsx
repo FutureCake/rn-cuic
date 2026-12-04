@@ -5,7 +5,7 @@ import type { SurfaceBuilderOptions, SurfaceProps } from './types';
 /**
  * Bind shared behavior once, at factory creation. The surface is a pure
  * visual: a themed container whose fill, border and shadow come from the
- * resolved tokens. `color`/`radius` override those tokens per instance;
+ * resolved tokens. `flex` (default 1), `color`/`radius` override those tokens per instance;
  * `padding` wraps children in a Box.
  */
 export function createSurface<
@@ -24,6 +24,7 @@ export function createSurface<
         color,
         radius,
         padding,
+        flex = 1,
         style,
         styleOverrides,
         children,
@@ -37,6 +38,7 @@ export function createSurface<
             overrides: {
                 ...styleOverrides,
                 surface: [
+                    { flex },
                     color !== undefined && { backgroundColor: color },
                     radius !== undefined && { borderRadius: radius },
                     styleOverrides?.surface,

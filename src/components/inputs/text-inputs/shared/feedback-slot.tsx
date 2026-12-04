@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 
 /**
  * Shared Feedback slot body. Each component keeps its own exported slot (its
- * identity drives hasSlot) and resolves context; this renders the result.
+ * identity drives slot extraction) and resolves context; this renders the result.
  */
 export type SharedFeedbackSlotProps<Tokens> = Omit<TextProps, 'children'> & {
     tokens: Tokens;

@@ -79,8 +79,9 @@ export type TextAreaBuilderOptions<
 >;
 
 /**
- * Compose TextArea.Header, TextArea.Input and TextArea.Feedback in render
- * order via children; parts that are omitted fall back to their defaults.
+ * Compose TextArea.Header, TextArea.Input and TextArea.Feedback via children; they
+ * always render header → input → feedback, whatever their order. Parts that
+ * are omitted fall back to their defaults; any other child throws.
  *
  * Height measurement reads the input slot's resolved font metrics (tokens and
  * `styleOverrides.input`), so change text metrics there rather than through

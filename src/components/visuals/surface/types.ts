@@ -77,6 +77,8 @@ export type SurfaceProps<
     radius?: number;
     /** Inner padding; when set, children are wrapped in a Box. */
     padding?: BoxPadding;
+    /** Flex factor of the surface; defaults to 1 (fill the available space). */
+    flex?: ViewStyle['flex'];
     styleOverrides?: StyleOverrides<SurfaceSlotStyles>;
     /** Merged into the surface slot override. */
     style?: StyleProp<ViewStyle>;
