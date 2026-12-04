@@ -1,5 +1,5 @@
 import Animated from 'react-native-reanimated';
-import { hasSlot } from '../../../../shared/utils/has-slot';
+import { extractOnlySlots } from '../../../../shared/utils/extract-singleton-slots';
 import {
     buildFieldInputProps,
     useFieldBehavior,
@@ -54,6 +54,13 @@ export function createTextField<Variant extends string, Theme extends string>({
             },
         });
 
+        /** Slots render in a fixed order (header → input → feedback). */
+        const slots = extractOnlySlots('TextField', children, {
+            Header: TextFieldHeader,
+            Input: TextFieldInput,
+            Feedback: TextFieldFeedback,
+        });
+
         return (
             <ContextProvider
                 value={{
@@ -72,13 +79,12 @@ export function createTextField<Variant extends string, Theme extends string>({
                 }}
             >
                 <Animated.View style={styles.container}>
-                    {header !== undefined &&
-                        !hasSlot(children, TextFieldHeader) && (
+                    {slots.Header ??
+                        (header !== undefined && (
                             <TextFieldHeader>{header}</TextFieldHeader>
-                        )}
-                    {children}
-                    {!hasSlot(children, TextFieldInput) && <TextFieldInput />}
-                    {!hasSlot(children, TextFieldFeedback) && (
+                        ))}
+                    {slots.Input ?? <TextFieldInput />}
+                    {slots.Feedback ?? (
                         <TextFieldFeedback>
                             {field.feedbackMessage}
                         </TextFieldFeedback>

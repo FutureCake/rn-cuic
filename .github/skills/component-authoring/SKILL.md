@@ -45,9 +45,13 @@ containers [bottom-sheet](../../../src/components/containers/bottom-sheet/)).
    root's context; context is **shared across `createUI` families by design**
    (do not propose per-family context isolation).
 7. **Shorthand props** — root props (`text`, `icon`, `header`, `feedback`)
-   that render a default slot only when `!hasSlot(children, SlotComponent)`.
-   Children render in place; missing required slots are appended. **No child
-   reordering.**
+   that render a default slot only when the slot is not composed.
+   Components whose parts have a fixed layout (inputs with header/feedback:
+   TextField, TextArea, OTPField, Chips) extract their slots with
+   `extractSingletonSlots`/`extractOnlySlots` and always render header →
+   input → feedback regardless of child order; field roots accept only their
+   slots (`extractOnlySlots` throws on any other child). Elsewhere children
+   render in place and missing required slots are appended.
 8. **Render-function children** — slots that expose resolved values accept
    `children` as `ReactNode | ((renderProps) => ReactNode)` with a
    `<Slot>RenderProps` type (always includes `tokens` and the merged `style`).

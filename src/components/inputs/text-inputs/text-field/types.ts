@@ -78,8 +78,9 @@ export type TextFieldBuilderOptions<
 >;
 
 /**
- * Compose TextField.Header, TextField.Input and TextField.Feedback in render
- * order via children; parts that are omitted fall back to their defaults.
+ * Compose TextField.Header, TextField.Input and TextField.Feedback via children; they
+ * always render header → input → feedback, whatever their order. Parts that
+ * are omitted fall back to their defaults; any other child throws.
  */
 export type TextFieldProps<
     Variant extends string = FeedbackVariant,

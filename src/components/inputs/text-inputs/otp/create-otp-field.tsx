@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { hasSlot } from '../../../../shared/utils/has-slot';
+import { extractOnlySlots } from '../../../../shared/utils/extract-singleton-slots';
 import { useFieldBehavior } from '../shared/use-field-behavior';
 import { SIZING_CHARACTER } from './constants';
 import { ContextProvider } from './context';
@@ -76,6 +76,13 @@ export function createOTPField<Variant extends string, Theme extends string>({
 
         const numeric = characters === 'numeric';
 
+        /** Slots render in a fixed order (header → cells → feedback). */
+        const slots = extractOnlySlots('OTPField', children, {
+            Header: OTPFieldHeader,
+            Cells: OTPFieldCells,
+            Feedback: OTPFieldFeedback,
+        });
+
         return (
             <ContextProvider
                 value={{
@@ -120,13 +127,12 @@ export function createOTPField<Variant extends string, Theme extends string>({
                 }}
             >
                 <Animated.View style={styles.container}>
-                    {header !== undefined &&
-                        !hasSlot(children, OTPFieldHeader) && (
+                    {slots.Header ??
+                        (header !== undefined && (
                             <OTPFieldHeader>{header}</OTPFieldHeader>
-                        )}
-                    {children}
-                    {!hasSlot(children, OTPFieldCells) && <OTPFieldCells />}
-                    {!hasSlot(children, OTPFieldFeedback) && (
+                        ))}
+                    {slots.Cells ?? <OTPFieldCells />}
+                    {slots.Feedback ?? (
                         <OTPFieldFeedback>
                             {field.feedbackMessage}
                         </OTPFieldFeedback>

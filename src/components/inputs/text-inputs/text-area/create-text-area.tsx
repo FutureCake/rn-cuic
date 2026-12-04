@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Animated from 'react-native-reanimated';
-import { hasSlot } from '../../../../shared/utils/has-slot';
+import { extractOnlySlots } from '../../../../shared/utils/extract-singleton-slots';
 import {
     buildFieldInputProps,
     useFieldBehavior,
@@ -95,6 +95,13 @@ export function createTextArea<Variant extends string, Theme extends string>({
         const inputHeight =
             lines * lineHeight + 2 * tokens.paddingY + 2 * tokens.borderWidth;
 
+        /** Slots render in a fixed order (header → input → feedback). */
+        const slots = extractOnlySlots('TextArea', children, {
+            Header: TextAreaHeader,
+            Input: TextAreaInput,
+            Feedback: TextAreaFeedback,
+        });
+
         return (
             <ContextProvider
                 value={{
@@ -163,13 +170,12 @@ export function createTextArea<Variant extends string, Theme extends string>({
                             {'\u200B'}
                         </Animated.Text>
                     )}
-                    {header !== undefined &&
-                        !hasSlot(children, TextAreaHeader) && (
+                    {slots.Header ??
+                        (header !== undefined && (
                             <TextAreaHeader>{header}</TextAreaHeader>
-                        )}
-                    {children}
-                    {!hasSlot(children, TextAreaInput) && <TextAreaInput />}
-                    {!hasSlot(children, TextAreaFeedback) && (
+                        ))}
+                    {slots.Input ?? <TextAreaInput />}
+                    {slots.Feedback ?? (
                         <TextAreaFeedback>
                             {field.feedbackMessage}
                         </TextAreaFeedback>
