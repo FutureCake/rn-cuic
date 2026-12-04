@@ -9,6 +9,7 @@ type InheritedText = {
     weight: string | undefined;
     theme: string;
     color: ColorValue | undefined;
+    size: number | undefined;
 };
 
 // Module-level like slot contexts: nesting is shared across createUI families.
@@ -33,6 +34,7 @@ export function createText<
         weight: weightProp,
         theme: themeProp,
         color: colorProp,
+        size: sizeProp,
         style,
         styleOverrides,
         ...props
@@ -49,6 +51,7 @@ export function createText<
         const theme =
             themeProp ?? (parent?.theme as Theme | undefined) ?? ambientTheme;
         const color = colorProp ?? parent?.color;
+        const size = sizeProp ?? parent?.size;
 
         const { styles } = useStyles({
             influences: { theme, variant, weight },
@@ -56,14 +59,15 @@ export function createText<
                 ...styleOverrides,
                 text: [
                     color !== undefined && { color },
+                    size !== undefined && { fontSize: size },
                     styleOverrides?.text,
                     style,
                 ],
             },
         });
         const inherited = useMemo(
-            () => ({ variant, weight, theme, color }),
-            [variant, weight, theme, color]
+            () => ({ variant, weight, theme, color, size }),
+            [variant, weight, theme, color, size]
         );
 
         return (

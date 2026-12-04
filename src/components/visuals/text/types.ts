@@ -81,7 +81,7 @@ export type TextBuilderOptions<
 };
 
 /**
- * A nested Text inherits its parent's variant, weight, theme and color unless
+ * A nested Text inherits its parent's variant, weight, theme, color and size unless
  * it sets them itself.
  */
 export type TextProps<
@@ -96,6 +96,8 @@ export type TextProps<
     theme?: Theme;
     /** Overrides the resolved text color. */
     color?: ColorValue;
+    /** Overrides the resolved font size. */
+    size?: number;
     styleOverrides?: StyleOverrides<TextSlotStyles>;
     /** Merged into the text slot override. */
     style?: StyleProp<TextStyle>;
