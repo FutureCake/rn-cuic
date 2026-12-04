@@ -75,12 +75,12 @@ export const otpFieldStyleDefinition = defineOTPFieldStyles({
     slotStyles: {
         container: (tokens) => ({
             opacity: tokens.opacity,
+            gap: tokens.gap,
         }),
         header: (tokens, { font }) => ({
             ...font(tokens.font, tokens.headerFontWeight),
             fontSize: tokens.headerFontSize,
             color: tokens.textColor,
-            marginBottom: tokens.gap,
         }),
         cells: (tokens) => ({
             flexDirection: 'row',
@@ -134,7 +134,6 @@ export const otpFieldStyleDefinition = defineOTPFieldStyles({
             ...font(tokens.font, tokens.feedbackFontWeight),
             fontSize: tokens.feedbackFontSize,
             color: tokens.feedbackColor,
-            marginTop: tokens.gap,
         }),
     },
     transition: { transitionProperty: 'all', transitionDuration: 150 },
