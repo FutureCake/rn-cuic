@@ -17,6 +17,7 @@ const meta = {
     argTypes: {
         step: { control: 'number' },
         steps: { control: 'number' },
+        animationDelay: { control: 'number' },
         theme: { control: 'select', options: ['light', 'dark'] },
     },
 } satisfies Meta<typeof ProgressIndicator>;

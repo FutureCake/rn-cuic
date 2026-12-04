@@ -61,6 +61,8 @@ export type ProgressIndicatorProps<Theme extends string = ThemeMode> = Omit<
     step: number;
     /** Total number of steps; one dot is rendered per step. */
     steps: number;
+    /** Delay in ms before the dots animate to a new step. Defaults to none. */
+    animationDelay?: number;
     /** Overrides the ambient theme from StylesProvider for this instance. */
     theme?: Theme;
     /** Merged into the container slot's style. */

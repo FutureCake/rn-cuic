@@ -16,6 +16,7 @@ export function createProgressIndicator<Theme extends string>({
     return function ProgressIndicator({
         step,
         steps,
+        animationDelay,
         theme: themeProp,
         style,
         styleOverrides,
@@ -33,6 +34,10 @@ export function createProgressIndicator<Theme extends string>({
                 container: [styleOverrides?.container, style],
             },
         });
+        const delayStyle =
+            animationDelay === undefined
+                ? undefined
+                : { transitionDelay: animationDelay };
 
         return (
             <Animated.View
@@ -53,7 +58,11 @@ export function createProgressIndicator<Theme extends string>({
                 {Array.from({ length: steps }, (_, index) => (
                     <Animated.View
                         key={index}
-                        style={[styles.dot, index === step && styles.activeDot]}
+                        style={[
+                            styles.dot,
+                            index === step && styles.activeDot,
+                            delayStyle,
+                        ]}
                     />
                 ))}
             </Animated.View>
