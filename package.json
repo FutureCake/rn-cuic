@@ -300,7 +300,8 @@
                     "build",
                     "ci",
                     "chore",
-                    "revert"
+                    "revert",
+                    "improvement"
                 ]
             ]
         }
