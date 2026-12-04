@@ -44,7 +44,9 @@ export const chipsStyleDefinition = defineChipsStyles({
         },
     },
     slotStyles: {
-        container: () => ({}),
+        container: (tokens) => ({
+            gap: tokens.sectionGap,
+        }),
         content: (tokens) => ({
             gap: tokens.contentGap,
         }),
@@ -53,14 +55,12 @@ export const chipsStyleDefinition = defineChipsStyles({
             fontSize: tokens.headerFontSize,
             color: tokens.headerColor,
             opacity: tokens.opacity,
-            marginBottom: tokens.sectionGap,
         }),
         feedback: (tokens, { font }) => ({
             ...font(tokens.font, tokens.feedbackFontWeight),
             fontSize: tokens.feedbackFontSize,
             color: tokens.feedbackColor,
             opacity: tokens.opacity,
-            marginTop: tokens.sectionGap,
         }),
     },
     transition: { transitionProperty: 'all', transitionDuration: 499 },

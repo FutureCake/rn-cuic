@@ -64,12 +64,12 @@ export const textAreaStyleDefinition = defineTextAreaStyles({
     slotStyles: {
         container: (tokens) => ({
             opacity: tokens.opacity,
+            gap: tokens.gap,
         }),
         header: (tokens, { font }) => ({
             ...font(tokens.font, tokens.headerFontWeight),
             fontSize: tokens.headerFontSize,
             color: tokens.textColor,
-            marginBottom: tokens.gap,
         }),
         input: (tokens, { font }) => ({
             ...font(tokens.font, tokens.fontWeight),
@@ -88,7 +88,6 @@ export const textAreaStyleDefinition = defineTextAreaStyles({
             ...font(tokens.font, tokens.feedbackFontWeight),
             fontSize: tokens.feedbackFontSize,
             color: tokens.feedbackColor,
-            marginTop: tokens.gap,
             paddingRight: tokens.paddingX,
         }),
     },

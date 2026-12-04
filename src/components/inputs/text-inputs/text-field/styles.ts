@@ -64,12 +64,12 @@ export const textFieldStyleDefinition = defineTextFieldStyles({
     slotStyles: {
         container: (tokens) => ({
             opacity: tokens.opacity,
+            gap: tokens.gap,
         }),
         header: (tokens, { font }) => ({
             ...font(tokens.font, tokens.headerFontWeight),
             fontSize: tokens.headerFontSize,
             color: tokens.textColor,
-            marginBottom: tokens.gap,
         }),
         input: (tokens, { font }) => ({
             ...font(tokens.font, tokens.fontWeight),
@@ -89,7 +89,6 @@ export const textFieldStyleDefinition = defineTextFieldStyles({
             ...font(tokens.font, tokens.feedbackFontWeight),
             fontSize: tokens.feedbackFontSize,
             color: tokens.feedbackColor,
-            marginTop: tokens.gap,
             paddingRight: tokens.paddingX,
         }),
     },
