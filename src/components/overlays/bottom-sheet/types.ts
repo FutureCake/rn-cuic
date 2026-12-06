@@ -38,7 +38,12 @@ export type BottomSheetTokens = {
     marginY: number;
     /** Minimum gap kept between the screen top and the sheet. */
     topSafeArea: number;
-    /** Minimum gap kept between the screen bottom and the sheet. */
+    /**
+     * Padding kept below the content inside the sheet (e.g. for the home
+     * indicator); it stays fixed while the content scrolls and gives way to
+     * the keyboard as the sheet rises above it (kept when
+     * `animateWithKeyboard` is false).
+     */
     bottomSafeArea: number;
     /** Color of the shadow the sheet casts; `transparent` for none. */
     shadowColor: ColorValue;
@@ -119,8 +124,14 @@ export type BottomSheetProps<
     /** Caps the expanded height (still clamped to the screen/keyboard). */
     maxHeight?: number;
     /**
+     * Minimum gap kept between the screen top and the expanded sheet, also
+     * while the keyboard is open; overrides the `topSafeArea` token per
+     * instance. BottomSheet.Content scrolls when it no longer fits.
+     */
+    topSafeArea?: number;
+    /**
      * Rise with the keyboard and shrink the expanded height so the sheet
-     * stays above it. When false the sheet ignores the keyboard entirely
+     * stays above it (the content scrolls when it no longer fits). When false the sheet ignores the keyboard entirely
      * and may be covered by it. Defaults to true.
      */
     animateWithKeyboard?: boolean;

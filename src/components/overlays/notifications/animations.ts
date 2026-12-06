@@ -1,13 +1,17 @@
 import { Easing, LinearTransition, withTiming } from 'react-native-reanimated';
-import { ANIMATION_DURATION, ENTER_DISTANCE } from './constants';
+import {
+    ANIMATION_DURATION,
+    ENTER_DISTANCE,
+    FADE_OUT_DURATION,
+} from './constants';
 import type { NotificationPosition } from './types';
 
-const timingIn = {
+export const timingIn = {
     duration: ANIMATION_DURATION,
     easing: Easing.out(Easing.cubic),
 };
-const timingOut = {
-    duration: ANIMATION_DURATION,
+export const timingOut = {
+    duration: FADE_OUT_DURATION,
     easing: Easing.in(Easing.cubic),
 };
 
@@ -30,20 +34,8 @@ export const barEntering = (position: NotificationPosition) => {
     };
 };
 
-/** Fade out while sliding back toward the stack's edge. */
-export const barExiting = (position: NotificationPosition) => {
-    const offset = edgeOffset(position);
-    return () => {
-        'worklet';
-        return {
-            initialValues: { opacity: 1, transform: [{ translateY: 0 }] },
-            animations: {
-                opacity: withTiming(0, timingOut),
-                transform: [{ translateY: withTiming(offset, timingOut) }],
-            },
-        };
-    };
-};
-
-/** Remaining bars glide into the space a bar leaves or makes. */
+/**
+ * Bars glide into the space a new bar makes or a faded bar frees; a leaving
+ * bar keeps its place while it fades, so it is pushed along too.
+ */
 export const barLayout = LinearTransition.duration(ANIMATION_DURATION);

@@ -4,10 +4,13 @@ import {
     type LayoutChangeEvent,
 } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
-import {
+import Animated, {
     Extrapolation,
     interpolate,
+    scrollTo,
     useAnimatedReaction,
+    useAnimatedRef,
+    useAnimatedScrollHandler,
     useAnimatedStyle,
     useDerivedValue,
     useSharedValue,
@@ -26,6 +29,9 @@ import {
     VELOCITY_THRESHOLD,
 } from '../constants';
 
+/** Scroll lock value meaning the content scrolls freely. */
+const UNLOCKED = -1;
+
 export type BottomSheetAnimationOptions = {
     /** Minimum minimized height; the measured Minimized slot wins when larger. */
     initialHeight?: number;
@@ -35,6 +41,8 @@ export type BottomSheetAnimationOptions = {
     animateWithKeyboard: boolean;
     /** Gap kept between the screen top and the fully expanded sheet. */
     topSafeArea: number;
+    /** Padding below the scrolling content; gives way to the keyboard. */
+    bottomSafeArea: number;
     /** Backdrop opacity when fully open; fades with the sheet height. */
     backdropOpacity: number;
     /** Whether the handle (the swipe-up affordance) is rendered. */
@@ -49,13 +57,15 @@ export type BottomSheetAnimationOptions = {
  * The sheet's animation engine: owns the animated sheet height (the single
  * driver of what is visible, 0 = hidden), its snap points (expanded,
  * minimized, closed) and everything that moves between them — mount-in
- * spring, pan gesture, tap-to-expand, outside press and keyboard avoidance.
+ * spring, pan gesture, tap-to-expand, outside press and keyboard avoidance —
+ * plus the hand-off between dragging the sheet and scrolling its content.
  */
 export function useBottomSheetAnimation({
     initialHeight,
     maxHeight,
     animateWithKeyboard,
     topSafeArea,
+    bottomSafeArea,
     backdropOpacity,
     showHandle,
     closeAllowed,
@@ -69,7 +79,10 @@ export function useBottomSheetAnimation({
     const keyboardOffset = useDerivedValue(() =>
         animateWithKeyboard ? -keyboardHeight.value : 0
     );
-    const bodyHeight = useSharedValue(0);
+    // The pinned header (handle + minimized) and the content's natural
+    // height inside the scroll view; -1 until measured.
+    const headerHeight = useSharedValue(-1);
+    const contentHeight = useSharedValue(-1);
     const minimizedBottom = useSharedValue(0);
     const isExpanded = useSharedValue(false);
     const isDragging = useSharedValue(false);
@@ -81,6 +94,30 @@ export function useBottomSheetAnimation({
     // single driver of what is visible (0 = fully hidden).
     const sheetHeight = useSharedValue(0);
 
+    // Content scroll hand-off: a touch on the content scrolls it until the
+    // sheet has to move, then the sheet takes the drag over (dragBase marks
+    // the translation it took over at) and the content is pinned at
+    // scrollLock until the touch's momentum has settled.
+    const scrollRef = useAnimatedRef<Animated.ScrollView>();
+    const scrollOffset = useSharedValue(0);
+    const scrollLock = useSharedValue(UNLOCKED);
+    const touchOnContent = useSharedValue(false);
+    const sheetOwnsDrag = useSharedValue(false);
+    const dragBase = useSharedValue(0);
+    const lastTranslationY = useSharedValue(0);
+
+    // The bottom padding gives way to the keyboard as the sheet rises above
+    // it, frame by frame; it stays when the keyboard covers the sheet.
+    const bottomPadding = useDerivedValue(() =>
+        Math.max(0, bottomSafeArea + keyboardOffset.value)
+    );
+
+    const naturalHeight = useDerivedValue(() =>
+        headerHeight.value < 0 || contentHeight.value < 0
+            ? 0
+            : headerHeight.value + contentHeight.value + bottomPadding.value
+    );
+
     const expandedHeight = useDerivedValue(() => {
         const availableHeight =
             screenHeight + keyboardOffset.value - topSafeArea;
@@ -88,7 +125,7 @@ export function useBottomSheetAnimation({
             maxHeight === undefined
                 ? availableHeight
                 : Math.min(maxHeight, availableHeight);
-        return Math.min(bodyHeight.value, cap);
+        return Math.max(0, Math.min(naturalHeight.value, cap));
     });
 
     // The minimized sheet clips exactly at the Minimized slot's bottom edge
@@ -117,6 +154,7 @@ export function useBottomSheetAnimation({
     );
 
     const notifyClose = () => onClose?.();
+    const dismissKeyboard = () => Keyboard.dismiss();
 
     // Animate fully out, then report the dismissal. Guarded so the exit can
     // only start once and is never cut short by a competing animation.
@@ -129,28 +167,91 @@ export function useBottomSheetAnimation({
         );
     };
 
+    const setExpanded = (expanded: boolean) => {
+        'worklet';
+        const collapsible = minimizedHeight.value < expandedHeight.value - 1;
+        if (
+            collapsible &&
+            expanded !== isExpanded.value &&
+            onExpandedChange !== undefined
+        ) {
+            scheduleOnRN(onExpandedChange, expanded);
+        }
+        // Collapsing hides the content the keyboard was typing into.
+        if (!expanded && keyboardHeight.value > 0) {
+            scheduleOnRN(dismissKeyboard);
+        }
+        isExpanded.value = expanded;
+    };
+
+    // The scroll view's native gesture runs alongside the sheet's pan so a
+    // single touch can scroll the content and then drag the sheet (or back).
+    const scrollGesture = Gesture.Native();
+
     const pan = Gesture.Pan()
-        .onBegin(() => {
-            isDragging.value = true;
+        .simultaneousWithExternalGesture(scrollGesture)
+        .onBegin((event) => {
+            // The scroll viewport sits between the pinned header and the
+            // fixed bottom padding (sheet-relative coordinates).
+            touchOnContent.value =
+                event.y >= headerHeight.value &&
+                event.y < expandedHeight.value - bottomPadding.value;
+            sheetOwnsDrag.value = !touchOnContent.value;
+            isDragging.value = sheetOwnsDrag.value;
+            // A new touch on the content stops any locked momentum.
+            if (touchOnContent.value) scrollLock.value = UNLOCKED;
         })
         .onStart(() => {
             startHeight.value = sheetHeight.value;
+            dragBase.value = 0;
+            lastTranslationY.value = 0;
         })
         .onUpdate((event) => {
             if (isClosing.value) return;
             const expanded = expandedHeight.value;
             const minimized = minimizedHeight.value;
+            // Positive while the finger moves down.
+            const delta = event.translationY - lastTranslationY.value;
+            lastTranslationY.value = event.translationY;
+
+            if (!sheetOwnsDrag.value) {
+                // The content keeps the drag while the sheet is fully
+                // expanded, unless it is scrolled to its top and the finger
+                // moves down; otherwise the sheet takes over from here.
+                const atExpanded = sheetHeight.value >= expanded - 1;
+                if (atExpanded && (delta <= 0 || scrollOffset.value > 0)) {
+                    return;
+                }
+                sheetOwnsDrag.value = true;
+                isDragging.value = true;
+                scrollLock.value = Math.max(0, scrollOffset.value);
+                startHeight.value = sheetHeight.value;
+                dragBase.value = event.translationY;
+            }
+
             // Swipe-up reveal needs the handle; from the minimized state
             // without one the sheet only moves down.
             const upper = showHandle || isExpanded.value ? expanded : minimized;
             const lower = closeAllowed ? 0 : Math.min(minimized, expanded);
-            sheetHeight.value = Math.min(
-                upper,
-                Math.max(lower, startHeight.value - event.translationY)
-            );
+            const target =
+                startHeight.value - (event.translationY - dragBase.value);
+
+            if (touchOnContent.value && upper === expanded && target > upper) {
+                // Dragged up to full height from the content: hand the rest
+                // of the drag back so the content keeps scrolling.
+                sheetHeight.value = expanded;
+                setExpanded(true);
+                sheetOwnsDrag.value = false;
+                isDragging.value = false;
+                scrollLock.value = UNLOCKED;
+                return;
+            }
+
+            sheetHeight.value = Math.min(upper, Math.max(lower, target));
         })
         .onEnd((event) => {
-            if (isClosing.value) return;
+            // A drag the content owned leaves the sheet resting expanded.
+            if (isClosing.value || !sheetOwnsDrag.value) return;
             const expanded = expandedHeight.value;
             const minimized = minimizedHeight.value;
             const collapsible = minimized < expanded - 1;
@@ -218,23 +319,34 @@ export function useBottomSheetAnimation({
 
             const target = snaps[index]!;
             if (target === 0) {
+                if (keyboardHeight.value > 0) scheduleOnRN(dismissKeyboard);
                 animateClose();
                 return;
             }
-            const expandedNow = target === expanded;
-            if (
-                collapsible &&
-                expandedNow !== isExpanded.value &&
-                onExpandedChange !== undefined
-            ) {
-                scheduleOnRN(onExpandedChange, expandedNow);
-            }
-            isExpanded.value = expandedNow;
+            setExpanded(target === expanded);
             sheetHeight.value = withSpring(target, SPRING_CONFIG);
         })
         .onFinalize(() => {
             isDragging.value = false;
+            sheetOwnsDrag.value = false;
         });
+
+    // While the sheet owns a content touch the content is pinned in place,
+    // including the momentum the native scroll view keeps after release.
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (event) => {
+            if (scrollLock.value !== UNLOCKED) {
+                if (event.contentOffset.y !== scrollLock.value) {
+                    scrollTo(scrollRef, 0, scrollLock.value, false);
+                }
+                return;
+            }
+            scrollOffset.value = event.contentOffset.y;
+        },
+        onMomentumEnd: () => {
+            if (!sheetOwnsDrag.value) scrollLock.value = UNLOCKED;
+        },
+    });
 
     const onOutsidePress = () => {
         Keyboard.dismiss();
@@ -254,6 +366,14 @@ export function useBottomSheetAnimation({
         transform: [{ translateY: keyboardOffset.value }],
     }));
 
+    // The body is sized to the expanded height (not the animated sheet
+    // height) so animating the sheet never re-flows the content; the scroll
+    // viewport takes whatever the header and bottom padding leave.
+    const bodyAnimatedStyle = useAnimatedStyle(() => ({
+        height: expandedHeight.value,
+        paddingBottom: bottomPadding.value,
+    }));
+
     // Anchor on expandedHeight so the range is valid before layout fires;
     // while it is 0 the backdrop stays invisible.
     const backdropOpacityValue = useDerivedValue(() =>
@@ -271,8 +391,12 @@ export function useBottomSheetAnimation({
         opacity: backdropOpacityValue.value,
     }));
 
-    const onBodyLayout = (event: LayoutChangeEvent) => {
-        bodyHeight.value = event.nativeEvent.layout.height;
+    const onHeaderLayout = (event: LayoutChangeEvent) => {
+        headerHeight.value = event.nativeEvent.layout.height;
+    };
+
+    const onContentSizeChange = (_width: number, height: number) => {
+        contentHeight.value = height;
     };
 
     const onMinimizedLayout = (bottom: number) => {
@@ -281,12 +405,17 @@ export function useBottomSheetAnimation({
 
     return {
         pan,
+        scrollGesture,
+        scrollRef,
+        scrollHandler,
         sheetAnimatedStyle,
+        bodyAnimatedStyle,
         backdropAnimatedStyle,
         // Unmount exits (closed by code) continue from the live values.
         sheetExiting: sheetExiting(keyboardOffset),
         backdropExiting: backdropExiting(backdropOpacityValue),
-        onBodyLayout,
+        onHeaderLayout,
+        onContentSizeChange,
         onMinimizedLayout,
         onMinimizedPress,
         onOutsidePress,

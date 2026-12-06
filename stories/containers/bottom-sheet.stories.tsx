@@ -32,6 +32,8 @@ const meta = {
         backdrop: { control: 'boolean' },
         initialHeight: { control: 'number' },
         maxHeight: { control: 'number' },
+        topSafeArea: { control: 'number' },
+        animateWithKeyboard: { control: 'boolean' },
         minimizedClosable: { control: 'boolean' },
         showHandleOnMinimized: { control: 'boolean' },
         theme: { control: 'select', options: ['light', 'dark'] },
@@ -212,6 +214,27 @@ export const ContentRenderFunction: Story = {
                         </Text>
                     </Animated.View>
                 )}
+            </BottomSheet.Content>
+        </SheetDemo>
+    ),
+};
+
+/**
+ * Content taller than the screen (minus topSafeArea) scrolls. Dragging down
+ * while scrolled to the top moves the sheet; dragging up from a partly
+ * collapsed sheet expands it first, then keeps scrolling.
+ */
+export const ScrollingContent: Story = {
+    args: { topSafeArea: 120 },
+    render: (args) => (
+        <SheetDemo {...args}>
+            <BottomSheet.Content>
+                {Array.from({ length: 60 }, (_, i) => (
+                    <Text key={i} style={{ paddingVertical: 6 }}>
+                        Scrollable row {i + 1}
+                    </Text>
+                ))}
+                <TextField header="Note" placeholder="Start typing…" />
             </BottomSheet.Content>
         </SheetDemo>
     ),

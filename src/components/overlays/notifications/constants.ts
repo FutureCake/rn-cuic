@@ -1,6 +1,8 @@
-/** Duration (ms) of the entrance, exit and stack reflow animations. */
+/** Duration (ms) of the entrance and stack reflow animations. */
 export const ANIMATION_DURATION = 250;
-/** Distance (pt) a bar travels in from (and back out toward) its edge. */
+/** Duration (ms) of a dismissed bar's fade-out (and swipe-out travel). */
+export const FADE_OUT_DURATION = 300;
+/** Distance (pt) a bar slides in from its edge. */
 export const ENTER_DISTANCE = 24;
 /** Drag distance (pt) toward the edge that dismisses on release. */
 export const SWIPE_DISTANCE = 40;

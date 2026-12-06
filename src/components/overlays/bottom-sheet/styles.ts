@@ -19,9 +19,9 @@ export const bottomSheetStyleDefinition = defineBottomSheetStyles({
         marginY: 0,
         topSafeArea: spacings.s40,
         bottomSafeArea: spacings.s40,
-        backgroundColor: colors.gray_900,
+        backgroundColor: colors.surfaces.first.light,
         handleColor: colors.gray_500,
-        shadowColor: 'rgba(0, 0, 0, 0.3)',
+        shadowColor: colors.shadow.light,
         shadowOffsetY: 0,
         shadowBlur: 16,
     },
@@ -40,9 +40,10 @@ export const bottomSheetStyleDefinition = defineBottomSheetStyles({
         theme: {
             light: {},
             dark: {
-                backgroundColor: colors.gray_100,
+                // Raised by a lighter fill: a shadow barely shows on dark.
+                backgroundColor: colors.surfaces.second.dark,
                 handleColor: colors.gray_500,
-                shadowColor: '#535353ff',
+                shadowColor: colors.shadow.dark,
                 shadowBlur: 16,
             },
         },

@@ -1,4 +1,8 @@
-import { colors, fontSizes } from '../../../pre-cooked/amitges/style-consts';
+import {
+    colors,
+    durations,
+    fontSizes,
+} from '../../../pre-cooked/amitges/style-consts';
 import { defineTextStyles } from './define-styles';
 
 /**
@@ -11,12 +15,12 @@ export const textStyleDefinition = defineTextStyles({
         fontWeight: 400,
         fontSize: 16,
         letterSpacing: 0,
-        color: colors.gray_000,
+        color: colors.text.primary.light,
     },
     influenceResolvers: {
         theme: {
-            light: { color: colors.gray_000 },
-            dark: { color: colors.gray_1000 },
+            light: { color: colors.text.primary.light },
+            dark: { color: colors.text.primary.dark },
         },
         variant: {
             title: {
@@ -62,6 +66,6 @@ export const textStyleDefinition = defineTextStyles({
     },
     transition: {
         transitionProperty: ['color', 'fontSize'],
-        transitionDuration: 499,
+        transitionDuration: durations.slow,
     },
 });

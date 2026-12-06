@@ -1,5 +1,6 @@
 import {
     colors,
+    durations,
     fontSizes,
     radii,
     spacings,
@@ -26,30 +27,30 @@ export const chipStyleDefinition = defineChipStyles({
         radius: 999,
         borderWidth: 1,
         bgColor: 'transparent',
-        textColor: colors.gray_000,
-        borderColor: colors.gray_000,
+        textColor: colors.text.primary.light,
+        borderColor: colors.border.strong.light,
         iconColor: colors.gray_000,
         closeColor: colors.gray_000,
         scale: 1,
         opacity: 1,
         textDecoration: 'none',
-        textDecorationColor: colors.gray_000,
+        textDecorationColor: colors.text.primary.light,
     },
     influenceResolvers: {
         theme: {
             light: {
-                borderColor: colors.gray_000,
-                textColor: colors.gray_000,
+                borderColor: colors.border.strong.light,
+                textColor: colors.text.primary.light,
                 iconColor: colors.gray_000,
                 closeColor: colors.gray_000,
-                textDecorationColor: colors.gray_000,
+                textDecorationColor: colors.text.primary.light,
             },
             dark: {
-                borderColor: colors.gray_1000,
-                textColor: colors.gray_1000,
+                borderColor: colors.border.strong.dark,
+                textColor: colors.text.primary.dark,
                 iconColor: colors.gray_1000,
                 closeColor: colors.gray_1000,
-                textDecorationColor: colors.gray_1000,
+                textDecorationColor: colors.text.primary.dark,
             },
         },
         size: {
@@ -121,18 +122,9 @@ export const chipStyleDefinition = defineChipStyles({
             variant === 'text'
                 ? { textDecoration: 'underline' }
                 : {
-                      textColor:
-                          theme === 'light'
-                              ? colors.gray_1000
-                              : colors.gray_000,
-                      iconColor:
-                          theme === 'light'
-                              ? colors.gray_1000
-                              : colors.gray_1000,
-                      closeColor:
-                          theme === 'light'
-                              ? colors.gray_1000
-                              : colors.gray_1000,
+                      textColor: colors.text.inverse[theme],
+                      iconColor: colors.text.inverse[theme],
+                      closeColor: colors.text.inverse[theme],
                       bgColor:
                           theme === 'light'
                               ? colors.gray_000
@@ -180,5 +172,8 @@ export const chipStyleDefinition = defineChipStyles({
             color: tokens.closeColor,
         }),
     },
-    transition: { transitionProperty: 'all', transitionDuration: 499 },
+    transition: {
+        transitionProperty: 'all',
+        transitionDuration: durations.slow,
+    },
 });

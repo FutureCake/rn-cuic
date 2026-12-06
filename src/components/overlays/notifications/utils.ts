@@ -8,6 +8,12 @@ export type NotificationEntry<Variant extends string> = {
     options: NotificationShowOptions<Variant>;
     /** Bumped when `show` updates the entry in place; restarts its timer. */
     version: number;
+    /**
+     * Dismissed but still fading out. The bar keeps its place in the stack
+     * (so newer bars push it along instead of overlapping it) until the host
+     * calls `remove` once the fade ends.
+     */
+    leaving: boolean;
 };
 
 /**
@@ -22,6 +28,11 @@ export function createNotificationsStore<Variant extends string>() {
     const listeners = new Set<() => void>();
     const emit = () => listeners.forEach((listener) => listener());
 
+    const update = (next: readonly NotificationEntry<Variant>[]) => {
+        entries = next;
+        emit();
+    };
+
     return {
         subscribe(listener: () => void) {
             listeners.add(listener);
@@ -30,34 +41,58 @@ export function createNotificationsStore<Variant extends string>() {
             };
         },
         getSnapshot: () => entries,
+        /** Showing a leaving id brings that bar back instead of stacking. */
         show(options: NotificationShowOptions<Variant>): string {
             const id = options.id ?? `rn-cuic-notification-${++generatedIds}`;
             const existing = entries.find((entry) => entry.id === id);
-            entries = existing
-                ? entries.map((entry) =>
-                      entry === existing
-                          ? { id, options, version: entry.version + 1 }
-                          : entry
-                  )
-                : [...entries, { id, options, version: 0 }];
-            emit();
+            update(
+                existing
+                    ? entries.map((entry) =>
+                          entry === existing
+                              ? {
+                                    id,
+                                    options,
+                                    version: entry.version + 1,
+                                    leaving: false,
+                                }
+                              : entry
+                      )
+                    : [...entries, { id, options, version: 0, leaving: false }]
+            );
             return id;
         },
+        /** Starts the fade-out; a no-op for unknown or already leaving ids. */
         dismiss(id: string, reason: NotificationDismissReason) {
-            const removed = entries.find((entry) => entry.id === id);
-            if (removed === undefined) return;
-            entries = entries.filter((entry) => entry !== removed);
-            emit();
-            removed.options.onDismiss?.(reason);
+            const dismissed = entries.find(
+                (entry) => entry.id === id && !entry.leaving
+            );
+            if (dismissed === undefined) return;
+            update(
+                entries.map((entry) =>
+                    entry === dismissed ? { ...entry, leaving: true } : entry
+                )
+            );
+            dismissed.options.onDismiss?.(reason);
         },
         dismissAll() {
-            const removed = entries;
-            if (removed.length === 0) return;
-            entries = [];
-            emit();
-            removed.forEach((entry) =>
+            const dismissed = entries.filter((entry) => !entry.leaving);
+            if (dismissed.length === 0) return;
+            update(entries.map((entry) => ({ ...entry, leaving: true })));
+            dismissed.forEach((entry) =>
                 entry.options.onDismiss?.('programmatic')
             );
+        },
+        /** Drops a leaving entry once its fade-out has finished. */
+        remove(id: string) {
+            if (!entries.some((entry) => entry.id === id && entry.leaving)) {
+                return;
+            }
+            update(entries.filter((entry) => entry.id !== id));
+        },
+        /** Drops every leaving entry at once, e.g. while no host shows them. */
+        removeLeaving() {
+            if (!entries.some((entry) => entry.leaving)) return;
+            update(entries.filter((entry) => !entry.leaving));
         },
     };
 }

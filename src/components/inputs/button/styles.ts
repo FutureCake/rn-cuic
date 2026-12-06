@@ -1,5 +1,6 @@
 import {
     colors,
+    durations,
     fontSizes,
     radii,
     spacings,
@@ -22,7 +23,7 @@ export const buttonStyleDefinition = defineButtonStyles({
         iconGap: 8,
         iconSize: 20,
         radius: 8,
-        textColor: colors.gray_1000,
+        textColor: colors.text.inverse.light,
         bgColor: colors.gray_900,
         // Every variant reserves the border so solid, outline and ghost share a footprint.
         borderColor: 'transparent',
@@ -34,11 +35,11 @@ export const buttonStyleDefinition = defineButtonStyles({
         theme: {
             light: {
                 bgColor: colors.gray_000,
-                textColor: colors.gray_1000,
+                textColor: colors.text.inverse.light,
             },
             dark: {
                 bgColor: colors.gray_1000,
-                textColor: colors.gray_000,
+                textColor: colors.text.inverse.dark,
             },
         },
         size: {
@@ -92,15 +93,12 @@ export const buttonStyleDefinition = defineButtonStyles({
             solid: {},
             outline: ({ theme }) => ({
                 bgColor: 'transparent',
-                borderColor:
-                    theme === 'light' ? colors.gray_000 : colors.gray_1000,
-                textColor:
-                    theme === 'light' ? colors.gray_000 : colors.gray_1000,
+                borderColor: colors.border.strong[theme],
+                textColor: colors.text.primary[theme],
             }),
             ghost: ({ theme }) => ({
                 bgColor: 'transparent',
-                textColor:
-                    theme === 'light' ? colors.gray_000 : colors.gray_1000,
+                textColor: colors.text.primary[theme],
             }),
             text: ({ theme }) => ({
                 paddingX: 0,
@@ -110,8 +108,7 @@ export const buttonStyleDefinition = defineButtonStyles({
                 alignSelf: 'flex-start',
                 justifyContent: 'flex-start',
                 bgColor: 'transparent',
-                textColor:
-                    theme === 'light' ? colors.gray_000 : colors.gray_1000,
+                textColor: colors.text.primary[theme],
             }),
         },
     },
@@ -168,5 +165,8 @@ export const buttonStyleDefinition = defineButtonStyles({
             resizeMode: 'contain',
         }),
     },
-    transition: { transitionProperty: 'all', transitionDuration: 499 },
+    transition: {
+        transitionProperty: 'all',
+        transitionDuration: durations.slow,
+    },
 });

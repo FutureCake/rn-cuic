@@ -1,5 +1,6 @@
 import {
     colors,
+    durations,
     radii,
     spacings,
 } from '../../../pre-cooked/amitges/style-consts';
@@ -52,5 +53,8 @@ export const progressIndicatorStyleDefinition = defineProgressIndicatorStyles({
             backgroundColor: tokens.activeDotColor,
         }),
     },
-    transition: { transitionProperty: 'all', transitionDuration: 300 },
+    transition: {
+        transitionProperty: 'all',
+        transitionDuration: durations.medium,
+    },
 });

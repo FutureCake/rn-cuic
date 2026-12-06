@@ -1,4 +1,4 @@
-import { StyleSheet, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { AnimatedPressable } from '../../../shared/libs/reanimated';
@@ -23,9 +23,11 @@ const structural = StyleSheet.create({
         right: 0,
         overflow: 'hidden',
     },
-    // Absolute so the animated container height never re-flows the content
-    // while animating; measured whole for the expanded height.
+    // Absolute and sized to the expanded height so the animated sheet
+    // height never re-flows the content while animating.
     body: { position: 'absolute', top: 0, left: 0, right: 0 },
+    // Handle + minimized stay pinned above the scrolling content.
+    header: { flexShrink: 0 },
 });
 
 /**
@@ -48,6 +50,7 @@ export function createBottomSheet<
         backdrop = false,
         initialHeight,
         maxHeight,
+        topSafeArea: topSafeAreaProp,
         animateWithKeyboard = true,
         minimizedClosable = false,
         showHandleOnMinimized = false,
@@ -69,11 +72,12 @@ export function createBottomSheet<
                 sheet: [styleOverrides?.sheet, style],
             },
         });
-        const { topSafeArea, bottomSafeArea, backdropOpacity } = tokens;
+        const { bottomSafeArea, backdropOpacity } = tokens;
+        const topSafeArea = topSafeAreaProp ?? tokens.topSafeArea;
 
         // Children are slot elements only; each slot is a singleton. The
         // fixed render order (handle → minimized → content) also keeps the
-        // Minimized slot a direct body child so its layout can be measured.
+        // Minimized slot a direct header child so its layout can be measured.
         const { handleSlot, minimizedSlot, contentSlot } =
             useBottomSheetSlots(children);
 
@@ -101,11 +105,16 @@ export function createBottomSheet<
 
         const {
             pan,
+            scrollGesture,
+            scrollRef,
+            scrollHandler,
             sheetAnimatedStyle,
+            bodyAnimatedStyle,
             backdropAnimatedStyle,
             sheetExiting,
             backdropExiting,
-            onBodyLayout,
+            onHeaderLayout,
+            onContentSizeChange,
             onMinimizedLayout,
             onMinimizedPress,
             onOutsidePress,
@@ -114,17 +123,13 @@ export function createBottomSheet<
             maxHeight,
             animateWithKeyboard,
             topSafeArea,
+            bottomSafeArea,
             backdropOpacity,
             showHandle,
             closeAllowed,
             onClose,
             onExpandedChange,
         });
-
-        const handleBodyLayout = (event: LayoutChangeEvent) => {
-            onBodyLayout(event);
-            onLayout?.(event);
-        };
 
         return (
             <ContextProvider
@@ -155,16 +160,30 @@ export function createBottomSheet<
                         ]}
                     >
                         <Animated.View
-                            onLayout={handleBodyLayout}
-                            style={[
-                                structural.body,
-                                { paddingBottom: bottomSafeArea },
-                            ]}
+                            onLayout={onLayout}
+                            style={[structural.body, bodyAnimatedStyle]}
                         >
-                            {showHandle &&
-                                (handleSlot ?? <BottomSheetHandle />)}
-                            {minimizedSlot}
-                            {contentSlot}
+                            <Animated.View
+                                onLayout={onHeaderLayout}
+                                style={structural.header}
+                            >
+                                {showHandle &&
+                                    (handleSlot ?? <BottomSheetHandle />)}
+                                {minimizedSlot}
+                            </Animated.View>
+                            <GestureDetector gesture={scrollGesture}>
+                                <Animated.ScrollView
+                                    ref={scrollRef}
+                                    onScroll={scrollHandler}
+                                    scrollEventThrottle={16}
+                                    onContentSizeChange={onContentSizeChange}
+                                    // Only bounce when the content overflows.
+                                    alwaysBounceVertical={false}
+                                    keyboardShouldPersistTaps="handled"
+                                >
+                                    {contentSlot}
+                                </Animated.ScrollView>
+                            </GestureDetector>
                         </Animated.View>
                     </Animated.View>
                 </GestureDetector>
