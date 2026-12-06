@@ -7,7 +7,8 @@ import { defineModalStyles } from './define-styles';
  * hugs its content, capped by `maxWidth` and inset from the screen edges
  * by `marginX`; height follows the content until it no longer fits between
  * `topSafeArea` and `bottomSafeArea` (measured from the keyboard while it is
- * open), after which the content scrolls. Entrance/exit motion is
+ * open), after which Modal.Content scrolls while the header and footer stay
+ * pinned. Entrance/exit motion is
  * behavior, not styling — it lives in the component.
  */
 export const modalStyleDefinition = defineModalStyles({
@@ -16,6 +17,7 @@ export const modalStyleDefinition = defineModalStyles({
         borderColor: 'transparent',
         borderRadius: 16,
         padding: 16,
+        gap: 16,
         marginX: 24,
         maxWidth: 420,
         topSafeArea: 40,
@@ -42,7 +44,11 @@ export const modalStyleDefinition = defineModalStyles({
             borderColor: tokens.borderColor,
             borderRadius: tokens.borderRadius,
             padding: tokens.padding,
+            gap: tokens.gap,
         }),
+        header: () => ({}),
+        content: () => ({}),
+        footer: () => ({}),
     },
     // Colors only: opacity and transform are driven by the entrance/exit
     // shared value and must not be re-timed by a CSS transition.

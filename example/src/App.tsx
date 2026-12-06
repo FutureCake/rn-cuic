@@ -342,10 +342,11 @@ function Showcase() {
 
             {sheetOpen && (
                 <BottomSheet
-                    // backdrop
+                    backdrop
                     animateWithKeyboard={true}
                     variant="floating"
-                    minimizedClosable={false}
+                    minimizedClosable
+                    topSafeArea={100}
                     onClose={() => setSheetOpen(false)}
                     showHandleOnMinimized
                 >
@@ -357,26 +358,41 @@ function Showcase() {
                             header="Note"
                             placeholder="The sheet rises with the keyboard…"
                         />
-                        <Text>Swipe down to minimize, further to close.</Text>
+                        <Text>
+                            Swipe down to minimize, further to close. and this
+                            text is abnoxiously long
+                        </Text>
                     </BottomSheet.Content>
                 </BottomSheet>
             )}
 
             {modalOpen && (
-                <Modal onClose={() => setModalOpen(false)}>
-                    <Text>A centered modal card. Press outside to close.</Text>
-                    <Text variant="content">
-                        This is a lot of content..{'\n'}And probably wont fit
-                        with the keyboard open too.{'\n'}omg what a shame{'\n'}
-                        evidently it was not enough so here you have some more
-                        fucking content to test the limits of this componet...
-                        omg
-                    </Text>
-                    <TextField
-                        header="Your note"
-                        placeholder="Type something…"
-                    />
-                    <Button text="Done" onPress={() => setModalOpen(false)} />
+                <Modal topSafeArea={75} onClose={() => setModalOpen(false)}>
+                    <Modal.Header>
+                        <Text>
+                            A centered modal card. Press outside to close.
+                        </Text>
+                    </Modal.Header>
+                    <Modal.Content>
+                        <Text variant="content">
+                            This is a lot of content..{'\n'}And probably wont
+                            fit with the keyboard open too.{'\n'}omg what a
+                            shame{'\n'}
+                            evidently it was not enough so here you have some
+                            more fucking content to test the limits of this
+                            componet... omg
+                        </Text>
+                        <TextField
+                            header="Your note"
+                            placeholder="Type something…"
+                        />
+                    </Modal.Content>
+                    <Modal.Footer>
+                        <Button
+                            text="Done"
+                            onPress={() => setModalOpen(false)}
+                        />
+                    </Modal.Footer>
                 </Modal>
             )}
 

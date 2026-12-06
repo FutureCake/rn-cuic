@@ -31,6 +31,9 @@ const meta = {
         minWidth: { control: 'number' },
         maxWidth: { control: 'number' },
         minHorizontalSpacing: { control: 'number' },
+        gap: { control: 'number' },
+        topSafeArea: { control: 'number' },
+        bottomSafeArea: { control: 'number' },
         theme: { control: 'select', options: ['light', 'dark'] },
         onClose: { action: 'closed' },
     },
@@ -66,17 +69,83 @@ function ModalDemo({
     );
 }
 
-/** Arbitrary JSX children render straight into the centered card. */
+/** Children are slots only; Modal.Content is required. */
 export const Default: Story = {
     render: (args) => (
         <ModalDemo {...args}>
-            <Text style={{ fontSize: 17, fontWeight: '600' }}>
-                Hello from the modal
-            </Text>
-            <Text>
-                It fades and slides in from below; press outside the card to
-                dismiss it.
-            </Text>
+            <Modal.Content>
+                <Text style={{ fontSize: 17, fontWeight: '600' }}>
+                    Hello from the modal
+                </Text>
+                <Text>
+                    It fades and slides in from below; press outside the card to
+                    dismiss it.
+                </Text>
+            </Modal.Content>
+        </ModalDemo>
+    ),
+};
+
+/**
+ * Header and footer stay pinned while only the content scrolls; `gap`
+ * spaces the slots that are present (overrides the `gap` token).
+ */
+export const HeaderAndFooter: Story = {
+    args: { gap: 12 },
+    render: (args) => {
+        function Demo() {
+            const [open, setOpen] = useState(false);
+            return (
+                <View style={{ flex: 1 }}>
+                    <Button text="Open modal" onPress={() => setOpen(true)} />
+                    {open && (
+                        <Modal {...args} onClose={() => setOpen(false)}>
+                            <Modal.Header>
+                                <Text
+                                    style={{ fontSize: 17, fontWeight: '600' }}
+                                >
+                                    Terms of service
+                                </Text>
+                            </Modal.Header>
+                            <Modal.Content>
+                                {Array.from({ length: 40 }, (_, i) => (
+                                    <Text key={i} style={{ marginVertical: 4 }}>
+                                        Clause {i + 1}: scrolls between the
+                                        pinned header and footer.
+                                    </Text>
+                                ))}
+                            </Modal.Content>
+                            <Modal.Footer>
+                                <Button
+                                    text="Accept"
+                                    onPress={() => setOpen(false)}
+                                />
+                            </Modal.Footer>
+                        </Modal>
+                    )}
+                </View>
+            );
+        }
+        return <Demo />;
+    },
+};
+
+/** Render-function children receive the resolved tokens and merged style. */
+export const SlotRenderFunction: Story = {
+    render: (args) => (
+        <ModalDemo {...args}>
+            <Modal.Header>
+                {({ tokens, style }) => (
+                    <View style={[style, { paddingBottom: tokens.gap / 2 }]}>
+                        <Text style={{ fontWeight: '600' }}>
+                            Styled from the resolved tokens
+                        </Text>
+                    </View>
+                )}
+            </Modal.Header>
+            <Modal.Content>
+                <Text>The header above came from a render function.</Text>
+            </Modal.Content>
         </ModalDemo>
     ),
 };
@@ -86,7 +155,9 @@ export const WithoutBackdrop: Story = {
     args: { backdrop: false },
     render: (args) => (
         <ModalDemo {...args}>
-            <Text>No scrim renders behind this card.</Text>
+            <Modal.Content>
+                <Text>No scrim renders behind this card.</Text>
+            </Modal.Content>
         </ModalDemo>
     ),
 };
@@ -105,13 +176,18 @@ export const ExplicitClose: Story = {
                     <Button text="Open modal" onPress={() => setOpen(true)} />
                     {open && (
                         <Modal {...args} onClose={() => setOpen(false)}>
-                            <Text>
-                                Pressing outside does nothing; use the button.
-                            </Text>
-                            <Button
-                                text="Close"
-                                onPress={() => setOpen(false)}
-                            />
+                            <Modal.Content>
+                                <Text>
+                                    Pressing outside does nothing; use the
+                                    button.
+                                </Text>
+                            </Modal.Content>
+                            <Modal.Footer>
+                                <Button
+                                    text="Close"
+                                    onPress={() => setOpen(false)}
+                                />
+                            </Modal.Footer>
                         </Modal>
                     )}
                 </View>
@@ -130,12 +206,14 @@ export const Sizing: Story = {
     args: { minWidth: 280, maxWidth: 320, minHorizontalSpacing: 32 },
     render: (args) => (
         <ModalDemo {...args}>
-            <Text>Short.</Text>
+            <Modal.Content>
+                <Text>Short.</Text>
+            </Modal.Content>
         </ModalDemo>
     ),
 };
 
-/** Slot-aware overrides restyle the backdrop and card. */
+/** Slot-aware overrides restyle the backdrop, card and slots. */
 export const StyleOverrides: Story = {
     render: (args) => (
         <ModalDemo
@@ -147,9 +225,19 @@ export const StyleOverrides: Story = {
                     borderWidth: 2,
                     borderColor: '#4f46e5',
                 },
+                header: {
+                    borderBottomWidth: 1,
+                    borderColor: '#4f46e5',
+                    paddingBottom: 8,
+                },
             }}
         >
-            <Text>A square-ish indigo take on the same card.</Text>
+            <Modal.Header>
+                <Text style={{ fontWeight: '600' }}>Indigo</Text>
+            </Modal.Header>
+            <Modal.Content>
+                <Text>A square-ish indigo take on the same card.</Text>
+            </Modal.Content>
         </ModalDemo>
     ),
 };
@@ -157,19 +245,46 @@ export const StyleOverrides: Story = {
 /**
  * Focusing the field moves the card up so it stays centered in the space
  * left above the keyboard (minus the safe areas). When the card no longer
- * fits it shrinks and its content scrolls.
+ * fits it shrinks and only its content scrolls.
  */
 export const WithKeyboard: Story = {
     render: (args) => (
         <ModalDemo {...args}>
-            <Text style={{ fontSize: 17, fontWeight: '600' }}>Feedback</Text>
-            {Array.from({ length: 6 }, (_, i) => (
-                <Text key={i} style={{ marginVertical: 8 }}>
-                    Paragraph {i + 1}: filler content so the card overflows once
-                    the keyboard takes up part of the screen.
+            <Modal.Header>
+                <Text style={{ fontSize: 17, fontWeight: '600' }}>
+                    Feedback
                 </Text>
-            ))}
-            <TextField header="Comment" placeholder="Start typing…" />
+            </Modal.Header>
+            <Modal.Content>
+                {Array.from({ length: 6 }, (_, i) => (
+                    <Text key={i} style={{ marginVertical: 8 }}>
+                        Paragraph {i + 1}: filler content so the card overflows
+                        once the keyboard takes up part of the screen.
+                    </Text>
+                ))}
+                <TextField header="Comment" placeholder="Start typing…" />
+            </Modal.Content>
+        </ModalDemo>
+    ),
+};
+
+/**
+ * Per-instance safe areas override the tokens: the card keeps 120pt from
+ * the top and 80pt from the bottom (or the keyboard), scrolling whatever
+ * no longer fits.
+ */
+export const SafeAreas: Story = {
+    args: { topSafeArea: 120, bottomSafeArea: 80 },
+    render: (args) => (
+        <ModalDemo {...args}>
+            <Modal.Content>
+                {Array.from({ length: 30 }, (_, i) => (
+                    <Text key={i} style={{ marginVertical: 4 }}>
+                        Row {i + 1}
+                    </Text>
+                ))}
+                <TextField header="Comment" placeholder="Start typing…" />
+            </Modal.Content>
         </ModalDemo>
     ),
 };

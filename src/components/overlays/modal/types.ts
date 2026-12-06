@@ -13,6 +13,9 @@ export type ModalStates = never;
 export type ModalSlotStyles = {
     backdrop: ViewStyle;
     card: ViewStyle;
+    header: ViewStyle;
+    content: ViewStyle;
+    footer: ViewStyle;
 };
 
 export type ModalTokens = {
@@ -22,6 +25,8 @@ export type ModalTokens = {
     borderRadius: number;
     /** Inner padding of the card. */
     padding: number;
+    /** Space between the header, content and footer slots that are present. */
+    gap: number;
     /** Horizontal gap kept between the card and the screen edges. */
     marginX: number;
     /** Caps the card width on wide screens. */
@@ -91,11 +96,34 @@ export type ModalProps<Theme extends string = ThemeMode> = Omit<
      */
     minHorizontalSpacing?: number;
     /**
+     * Space between the header, content and footer slots; overrides the
+     * `gap` token per instance.
+     */
+    gap?: number;
+    /**
+     * Minimum gap kept between the screen top and the card; overrides the
+     * `topSafeArea` token per instance.
+     */
+    topSafeArea?: number;
+    /**
+     * Minimum gap kept between the card and the screen bottom, or the
+     * keyboard's top edge while it is open; overrides the `bottomSafeArea`
+     * token per instance.
+     */
+    bottomSafeArea?: number;
+    /**
      * Move the card up with the keyboard, keeping it centered in the space
      * left above it. Content that no longer fits scrolls. Defaults to true.
      */
     animateWithKeyboard?: boolean;
-    /** Arbitrary content rendered inside the card; scrolls when it overflows. */
+    /**
+     * Slot elements only: Modal.Content (required) plus optional
+     * Modal.Header and Modal.Footer, rendered in a fixed order: header,
+     * content, footer. Only the content scrolls when the card no longer
+     * fits; header and footer stay pinned. Each slot is a singleton — only
+     * the first instance renders; extras and non-slot children are ignored
+     * with a dev warning.
+     */
     children?: ReactNode;
     /** Overrides the ambient theme from StylesProvider for this instance. */
     theme?: Theme;
