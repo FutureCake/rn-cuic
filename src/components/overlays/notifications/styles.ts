@@ -1,5 +1,6 @@
 import {
     colors,
+    durations,
     fontSizes,
     radii,
     spacings,
@@ -7,25 +8,13 @@ import {
 import { defineNotificationsStyles } from './define-styles';
 
 /** Soft tint backgrounds with a full-color border, per theme and variant. */
-const variantColors = {
-    light: {
-        info: { bgColor: colors.blue_900, borderColor: colors.blue_1000 },
-        success: { bgColor: colors.green_900, borderColor: colors.green_1000 },
-        // The bright yellow disappears against a pale tint; the darker
-        // shade keeps the border visible.
-        warning: { bgColor: colors.yellow_900, borderColor: colors.yellow_200 },
-        error: { bgColor: colors.red_900, borderColor: colors.red_1000 },
-    },
-    dark: {
-        info: { bgColor: colors.blue_100, borderColor: colors.blue_1000 },
-        success: { bgColor: colors.green_100, borderColor: colors.green_1000 },
-        warning: {
-            bgColor: colors.yellow_100,
-            borderColor: colors.yellow_1000,
-        },
-        error: { bgColor: colors.red_100, borderColor: colors.red_1000 },
-    },
-} as const;
+const variantColors = (
+    variant: keyof typeof colors.semantic,
+    theme: 'light' | 'dark'
+) => {
+    const { tint, accent } = colors.semantic[variant][theme];
+    return { bgColor: tint, borderColor: accent };
+};
 
 /**
  * Default preset: bars tinted with the variant color and bordered in its
@@ -35,17 +24,17 @@ const variantColors = {
  */
 export const notificationsStyleDefinition = defineNotificationsStyles({
     defaultTokens: {
-        ...variantColors.light.info,
+        ...variantColors('info', 'light'),
         borderWidth: 1,
         radius: radii.m,
         paddingX: spacings.s16,
         paddingY: spacings.s12,
         gap: spacings.s12,
-        textColor: colors.gray_100,
+        textColor: colors.text.primary.light,
         font: 'default',
         fontWeight: 400,
         fontSize: fontSizes.detailM,
-        closeColor: colors.gray_100,
+        closeColor: colors.text.primary.light,
         closeSize: fontSizes.detailL,
         maxWidth: 560,
         marginX: spacings.s16,
@@ -55,17 +44,20 @@ export const notificationsStyleDefinition = defineNotificationsStyles({
     },
     influenceResolvers: {
         theme: {
-            light: { textColor: colors.gray_100, closeColor: colors.gray_100 },
+            light: {
+                textColor: colors.text.primary.light,
+                closeColor: colors.text.primary.light,
+            },
             dark: {
-                textColor: colors.gray_1000,
-                closeColor: colors.gray_1000,
+                textColor: colors.text.primary.dark,
+                closeColor: colors.text.primary.dark,
             },
         },
         variant: {
-            info: ({ theme }) => variantColors[theme].info,
-            success: ({ theme }) => variantColors[theme].success,
-            warning: ({ theme }) => variantColors[theme].warning,
-            error: ({ theme }) => variantColors[theme].error,
+            info: ({ theme }) => variantColors('info', theme),
+            success: ({ theme }) => variantColors('success', theme),
+            warning: ({ theme }) => variantColors('warning', theme),
+            error: ({ theme }) => variantColors('error', theme),
         },
     },
     stateResolvers: {
@@ -111,6 +103,6 @@ export const notificationsStyleDefinition = defineNotificationsStyles({
             'color',
             'transform',
         ],
-        transitionDuration: 300,
+        transitionDuration: durations.medium,
     },
 });

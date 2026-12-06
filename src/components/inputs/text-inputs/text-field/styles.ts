@@ -1,5 +1,6 @@
 import {
     colors,
+    durations,
     fontSizes,
     radii,
     spacings,
@@ -22,33 +23,33 @@ export const textFieldStyleDefinition = defineTextFieldStyles({
         paddingY: spacings.s16,
         gap: spacings.s12,
         opacity: 1,
-        textColor: colors.gray_000,
-        placeholderColor: colors.gray_500,
+        textColor: colors.text.primary.light,
+        placeholderColor: colors.text.placeholder.light,
         bgColor: 'transparent',
-        borderColor: colors.gray_000,
-        feedbackColor: colors.gray_200,
+        borderColor: colors.border.strong.light,
+        feedbackColor: colors.text.secondary.light,
     },
     influenceResolvers: {
         theme: {
             light: {},
             dark: {
-                textColor: colors.gray_1000,
-                placeholderColor: colors.gray_500,
-                borderColor: colors.gray_1000,
-                feedbackColor: colors.gray_800,
+                textColor: colors.text.primary.dark,
+                placeholderColor: colors.text.placeholder.dark,
+                borderColor: colors.border.strong.dark,
+                feedbackColor: colors.text.secondary.dark,
             },
         },
         // Declared last: feedback has top priority and overrides every other influence.
         feedbackVariant: {
             info: {},
-            warning: {
-                borderColor: colors.yellow_200,
-                feedbackColor: colors.yellow_1000,
-            },
-            error: {
-                borderColor: colors.red_1000,
-                feedbackColor: colors.red_900,
-            },
+            warning: ({ theme }) => ({
+                borderColor: colors.semantic.warning[theme].accent,
+                feedbackColor: colors.semantic.warning[theme].accent,
+            }),
+            error: ({ theme }) => ({
+                borderColor: colors.semantic.error[theme].accent,
+                feedbackColor: colors.semantic.error[theme].accent,
+            }),
         },
     },
     stateResolvers: {
@@ -92,5 +93,8 @@ export const textFieldStyleDefinition = defineTextFieldStyles({
             paddingRight: tokens.paddingX,
         }),
     },
-    transition: { transitionProperty: 'all', transitionDuration: 499 },
+    transition: {
+        transitionProperty: 'all',
+        transitionDuration: durations.slow,
+    },
 });

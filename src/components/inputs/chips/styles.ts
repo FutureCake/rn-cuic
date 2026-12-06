@@ -1,5 +1,6 @@
 import {
     colors,
+    durations,
     fontSizes,
     spacings,
 } from '../../../pre-cooked/amitges/style-consts';
@@ -8,7 +9,7 @@ import { defineChipsStyles } from './define-styles';
 /** Default preset: plain group with optional header and feedback text. */
 export const chipsStyleDefinition = defineChipsStyles({
     defaultTokens: {
-        headerFontSize: fontSizes.descriptorL,
+        headerFontSize: fontSizes.descriptorM,
         feedbackFontSize: fontSizes.detailL,
         font: 'default',
         headerFontWeight: 400,
@@ -16,8 +17,8 @@ export const chipsStyleDefinition = defineChipsStyles({
         contentGap: spacings.s8,
         sectionGap: spacings.s12,
         opacity: 1,
-        headerColor: colors.gray_200,
-        feedbackColor: colors.gray_500,
+        headerColor: colors.text.primary.light,
+        feedbackColor: colors.text.secondary.light,
     },
     influenceResolvers: {
         layout: {
@@ -28,14 +29,18 @@ export const chipsStyleDefinition = defineChipsStyles({
         theme: {
             light: {},
             dark: {
-                headerColor: colors.gray_1000,
-                feedbackColor: colors.gray_700,
+                headerColor: colors.text.primary.dark,
+                feedbackColor: colors.text.secondary.dark,
             },
         },
         feedbackVariant: {
             info: {},
-            warning: { feedbackColor: '#ff0' },
-            error: { feedbackColor: '#f00' },
+            warning: ({ theme }) => ({
+                feedbackColor: colors.semantic.warning[theme].accent,
+            }),
+            error: ({ theme }) => ({
+                feedbackColor: colors.semantic.error[theme].accent,
+            }),
         },
     },
     stateResolvers: {
@@ -63,5 +68,8 @@ export const chipsStyleDefinition = defineChipsStyles({
             opacity: tokens.opacity,
         }),
     },
-    transition: { transitionProperty: 'all', transitionDuration: 499 },
+    transition: {
+        transitionProperty: 'all',
+        transitionDuration: durations.slow,
+    },
 });

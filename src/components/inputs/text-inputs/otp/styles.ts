@@ -1,5 +1,6 @@
 import {
     colors,
+    durations,
     fontSizes,
     radii,
     spacings,
@@ -30,39 +31,39 @@ export const otpFieldStyleDefinition = defineOTPFieldStyles({
         separatorThickness: spacings.s2,
         gap: spacings.s12,
         opacity: 1,
-        textColor: colors.gray_000,
-        placeholderColor: colors.gray_500,
+        textColor: colors.text.primary.light,
+        placeholderColor: colors.text.placeholder.light,
         bgColor: 'transparent',
-        borderColor: colors.gray_000,
-        activeBorderColor: colors.gray_000,
-        separatorColor: colors.gray_000,
-        feedbackColor: colors.gray_200,
+        borderColor: colors.border.strong.light,
+        activeBorderColor: colors.border.strong.light,
+        separatorColor: colors.border.strong.light,
+        feedbackColor: colors.text.secondary.light,
     },
     influenceResolvers: {
         theme: {
             light: {},
             dark: {
-                textColor: colors.gray_1000,
-                placeholderColor: colors.gray_500,
-                borderColor: colors.gray_1000,
-                activeBorderColor: colors.gray_1000,
-                separatorColor: colors.gray_1000,
-                feedbackColor: colors.gray_800,
+                textColor: colors.text.primary.dark,
+                placeholderColor: colors.text.placeholder.dark,
+                borderColor: colors.border.strong.dark,
+                activeBorderColor: colors.border.strong.dark,
+                separatorColor: colors.border.strong.dark,
+                feedbackColor: colors.text.secondary.dark,
             },
         },
         // Declared last: feedback has top priority and overrides every other influence.
         feedbackVariant: {
             info: {},
-            warning: {
-                borderColor: colors.yellow_200,
-                activeBorderColor: colors.yellow_200,
-                feedbackColor: colors.yellow_1000,
-            },
-            error: {
-                borderColor: colors.red_1000,
-                activeBorderColor: colors.red_1000,
-                feedbackColor: colors.red_900,
-            },
+            warning: ({ theme }) => ({
+                borderColor: colors.semantic.warning[theme].accent,
+                activeBorderColor: colors.semantic.warning[theme].accent,
+                feedbackColor: colors.semantic.warning[theme].accent,
+            }),
+            error: ({ theme }) => ({
+                borderColor: colors.semantic.error[theme].accent,
+                activeBorderColor: colors.semantic.error[theme].accent,
+                feedbackColor: colors.semantic.error[theme].accent,
+            }),
         },
     },
     stateResolvers: {
@@ -136,5 +137,8 @@ export const otpFieldStyleDefinition = defineOTPFieldStyles({
             color: tokens.feedbackColor,
         }),
     },
-    transition: { transitionProperty: 'all', transitionDuration: 150 },
+    transition: {
+        transitionProperty: 'all',
+        transitionDuration: durations.fast,
+    },
 });

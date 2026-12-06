@@ -1,25 +1,26 @@
+import { colors, durations } from '../../../pre-cooked/amitges/style-consts';
 import { defineSwitchStyles } from './define-styles';
 
 const themeColors = {
     light: {
         default: {
-            bgColor: '#FFF',
-            borderColor: '#000',
-            indicatorColor: '#000',
-            textColor: '#000',
-            activeTextColor: '#FFF',
+            bgColor: colors.surfaces.ground.light,
+            borderColor: colors.border.strong.light,
+            indicatorColor: colors.gray_000,
+            textColor: colors.text.primary.light,
+            activeTextColor: colors.text.inverse.light,
         },
     },
     dark: {
         default: {
-            bgColor: '#000',
-            borderColor: '#FFF',
-            indicatorColor: '#FFF',
-            textColor: '#FFF',
-            activeTextColor: '#000',
+            bgColor: colors.surfaces.ground.dark,
+            borderColor: colors.border.strong.dark,
+            indicatorColor: colors.gray_1000,
+            textColor: colors.text.primary.dark,
+            activeTextColor: colors.text.inverse.dark,
         },
     },
-} as const;
+};
 
 /**
  * Default preset: a pill-shaped segmented switch. The indicator slides behind
@@ -84,6 +85,6 @@ export const switchStyleDefinition = defineSwitchStyles({
     },
     transition: {
         transitionProperty: 'backgroundColor',
-        transitionDuration: 499,
+        transitionDuration: durations.slow,
     },
 });

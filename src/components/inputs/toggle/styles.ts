@@ -1,4 +1,4 @@
-import { colors } from '../../../pre-cooked/amitges/style-consts';
+import { colors, durations } from '../../../pre-cooked/amitges/style-consts';
 import { defineToggleStyles } from './define-styles';
 
 /**
@@ -16,7 +16,7 @@ export const toggleStyleDefinition = defineToggleStyles({
         indicatorSize: 22,
         indicatorOffset: 0,
         bgColor: colors.gray_1000,
-        borderColor: colors.gray_000,
+        borderColor: colors.border.strong.light,
         indicatorColor: colors.gray_000,
         opacity: 1,
     },
@@ -25,7 +25,7 @@ export const toggleStyleDefinition = defineToggleStyles({
             light: {},
             dark: {
                 bgColor: colors.gray_000,
-                borderColor: colors.gray_1000,
+                borderColor: colors.border.strong.dark,
                 indicatorColor: colors.gray_1000,
             },
         },
@@ -64,5 +64,8 @@ export const toggleStyleDefinition = defineToggleStyles({
             transform: [{ translateX: tokens.indicatorOffset }],
         }),
     },
-    transition: { transitionProperty: 'all', transitionDuration: 500 },
+    transition: {
+        transitionProperty: 'all',
+        transitionDuration: durations.slow,
+    },
 });

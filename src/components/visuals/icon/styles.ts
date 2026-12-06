@@ -1,3 +1,4 @@
+import { colors, durations } from '../../../pre-cooked/amitges/style-consts';
 import { defineIconStyles } from './define-styles';
 
 /**
@@ -7,7 +8,7 @@ import { defineIconStyles } from './define-styles';
 export const iconStyleDefinition = defineIconStyles({
     defaultTokens: {
         iconSize: 28,
-        iconColor: '#000',
+        iconColor: colors.text.primary.light,
     },
     influenceResolvers: {
         size: {
@@ -18,8 +19,8 @@ export const iconStyleDefinition = defineIconStyles({
             xl: { iconSize: 60 },
         },
         theme: {
-            light: { iconColor: '#000' },
-            dark: { iconColor: '#FFF' },
+            light: { iconColor: colors.text.primary.light },
+            dark: { iconColor: colors.text.primary.dark },
         },
     },
     stateResolvers: {},
@@ -31,5 +32,8 @@ export const iconStyleDefinition = defineIconStyles({
             tintColor: tokens.iconColor,
         }),
     },
-    transition: { transitionProperty: 'all', transitionDuration: 499 },
+    transition: {
+        transitionProperty: 'all',
+        transitionDuration: durations.slow,
+    },
 });
