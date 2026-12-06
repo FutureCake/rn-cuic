@@ -34,6 +34,10 @@ export type NotificationsTokens = {
     borderColor: ColorValue;
     borderWidth: number;
     radius: ViewStyle['borderRadius'];
+    /** Color of the shadow each bar casts; `transparent` for none. */
+    shadowColor: ColorValue;
+    shadowOffsetY: number;
+    shadowBlur: number;
     paddingX: ViewStyle['padding'];
     paddingY: ViewStyle['padding'];
     /** Space between the content and the close button. */

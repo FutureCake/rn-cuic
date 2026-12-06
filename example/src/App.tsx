@@ -149,6 +149,7 @@ function Showcase() {
         <Surface variant="neutral" style={styles.screen}>
             <ScrollView
                 keyboardDismissMode="interactive"
+                keyboardShouldPersistTaps="never"
                 style={styles.screen}
                 contentContainerStyle={[styles.container, { paddingTop: top }]}
             >

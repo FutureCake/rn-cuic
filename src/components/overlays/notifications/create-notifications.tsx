@@ -12,8 +12,9 @@ import Animated from 'react-native-reanimated';
 import { usePressedState } from '../../../shared/hooks/use-pressed-state';
 import { AnimatedPressable } from '../../../shared/libs/reanimated';
 import type { StyleOverrides } from '../../../shared/types';
-import { barEntering, barExiting, barLayout } from './animations';
+import { barEntering, barLayout } from './animations';
 import { useDismissTimer } from './hooks/use-dismiss-timer';
+import { useLeaveFade } from './hooks/use-leave-fade';
 import { useSwipeToDismiss } from './hooks/use-swipe-to-dismiss';
 import type {
     NotificationPosition,
@@ -71,7 +72,7 @@ export function createNotifications<
     };
 
     function NotificationBar({
-        entry: { id, options, version },
+        entry: { id, options, version, leaving },
         position,
         duration: hostDuration,
         closable: hostClosable,
@@ -103,11 +104,14 @@ export function createNotifications<
         const timer = useDismissTimer(duration, version, onTimeout);
         const swipe = useSwipeToDismiss({
             position,
+            leaving,
             onSwipe: () => store.dismiss(id, 'swipe'),
             onHold: timer.hold,
             onRelease: timer.release,
         });
         const close = () => store.dismiss(id, 'close');
+        const onFaded = useCallback(() => store.remove(id), [id]);
+        const fade = useLeaveFade(leaving, onFaded);
 
         // Android announces through the live region below; iOS has none, so
         // announce each new or updated message explicitly.
@@ -137,13 +141,19 @@ export function createNotifications<
         };
 
         return (
+            // A leaving bar keeps its place while it fades, but no longer
+            // takes touches or screen reader focus.
             <Animated.View
                 entering={barEntering(position)}
-                exiting={barExiting(position)}
                 layout={barLayout}
+                pointerEvents={leaving ? 'none' : 'auto'}
+                accessibilityElementsHidden={leaving}
+                importantForAccessibility={
+                    leaving ? 'no-hide-descendants' : 'auto'
+                }
             >
                 <GestureDetector gesture={swipe.gesture}>
-                    <Animated.View style={[structural.drag, swipe.style]}>
+                    <Animated.View style={[structural.drag, swipe.style, fade]}>
                         <AnimatedPressable
                             accessible={!custom}
                             accessibilityRole="alert"
@@ -216,15 +226,14 @@ export function createNotifications<
             store.subscribe,
             store.getSnapshot
         );
-        const overflow = Math.max(0, entries.length - maxVisible);
-
-        // Only the newest maxVisible render; the rest are dismissed as
-        // overflow, oldest first.
+        // At most maxVisible bars stay active; older ones are dismissed as
+        // overflow, oldest first, and fade out while being pushed along.
         useEffect(() => {
-            entries
-                .slice(0, overflow)
+            const active = entries.filter((entry) => !entry.leaving);
+            active
+                .slice(0, Math.max(0, active.length - maxVisible))
                 .forEach((entry) => store.dismiss(entry.id, 'overflow'));
-        }, [entries, overflow]);
+        }, [entries, maxVisible]);
 
         useEffect(() => {
             mountedHosts += 1;
@@ -235,6 +244,8 @@ export function createNotifications<
             }
             return () => {
                 mountedHosts -= 1;
+                // No bar is left to finish the fades.
+                if (mountedHosts === 0) store.removeLeaving();
             };
         }, []);
 
@@ -246,29 +257,36 @@ export function createNotifications<
                     styles.viewport,
                 ]}
             >
-                {entries
-                    .slice(overflow)
-                    .reverse()
-                    .map((entry) => (
-                        <NotificationBar
-                            key={entry.id}
-                            entry={entry}
-                            position={position}
-                            duration={duration}
-                            closable={closable}
-                            closeAccessibilityLabel={closeAccessibilityLabel}
-                            theme={theme}
-                            styleOverrides={styleOverrides}
-                        />
-                    ))}
+                {[...entries].reverse().map((entry) => (
+                    <NotificationBar
+                        key={entry.id}
+                        entry={entry}
+                        position={position}
+                        duration={duration}
+                        closable={closable}
+                        closeAccessibilityLabel={closeAccessibilityLabel}
+                        theme={theme}
+                        styleOverrides={styleOverrides}
+                    />
+                ))}
             </Animated.View>
         );
     }
 
+    // Without a mounted host nothing fades, so dismissed entries go at once.
+    const dropUnshown = () => {
+        if (mountedHosts === 0) store.removeLeaving();
+    };
     const controls: NotificationsControls<Variant> = {
         show: store.show,
-        dismiss: (id) => store.dismiss(id, 'programmatic'),
-        dismissAll: store.dismissAll,
+        dismiss: (id) => {
+            store.dismiss(id, 'programmatic');
+            dropUnshown();
+        },
+        dismissAll: () => {
+            store.dismissAll();
+            dropUnshown();
+        },
     };
 
     return Object.assign(Notifications, controls);

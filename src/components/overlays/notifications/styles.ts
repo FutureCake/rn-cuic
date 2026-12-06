@@ -18,7 +18,8 @@ const variantColors = (
 
 /**
  * Default preset: bars tinted with the variant color and bordered in its
- * full shade, deep tints with light text in the dark theme. Bars span the
+ * full shade, deep tints with light text in the dark theme, lifted off the
+ * content behind by a small drop shadow. Bars span the
  * host width (inset by `marginX`, capped by `maxWidth`). Entrance, exit and
  * swipe motion is behavior, not styling — it lives in the component.
  */
@@ -27,6 +28,9 @@ export const notificationsStyleDefinition = defineNotificationsStyles({
         ...variantColors('info', 'light'),
         borderWidth: 1,
         radius: radii.m,
+        shadowColor: colors.shadow.light,
+        shadowOffsetY: 2,
+        shadowBlur: 8,
         paddingX: spacings.s16,
         paddingY: spacings.s12,
         gap: spacings.s12,
@@ -47,10 +51,12 @@ export const notificationsStyleDefinition = defineNotificationsStyles({
             light: {
                 textColor: colors.text.primary.light,
                 closeColor: colors.text.primary.light,
+                shadowColor: colors.shadow.light,
             },
             dark: {
                 textColor: colors.text.primary.dark,
                 closeColor: colors.text.primary.dark,
+                shadowColor: colors.shadow.dark,
             },
         },
         variant: {
@@ -80,6 +86,14 @@ export const notificationsStyleDefinition = defineNotificationsStyles({
             borderWidth: tokens.borderWidth,
             borderColor: tokens.borderColor,
             backgroundColor: tokens.bgColor,
+            boxShadow: [
+                {
+                    offsetX: 0,
+                    offsetY: tokens.shadowOffsetY,
+                    blurRadius: tokens.shadowBlur,
+                    color: tokens.shadowColor,
+                },
+            ],
             transform: [{ scale: tokens.scale }],
         }),
         message: (tokens, { font }) => ({
