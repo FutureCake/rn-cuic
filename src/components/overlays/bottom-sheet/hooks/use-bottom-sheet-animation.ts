@@ -21,6 +21,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useKeyboardHeight } from '../../../../shared/hooks/use-keyboard-height';
 import { backdropExiting, sheetExiting } from '../animations';
 import {
+    CONTENT_FADE_DISTANCE,
     DISMISS_DURATION,
     DISMISS_FLING_DISTANCE,
     DISMISS_FLING_VELOCITY,
@@ -28,21 +29,32 @@ import {
     SPRING_CONFIG,
     VELOCITY_THRESHOLD,
 } from '../constants';
+import type { BottomSheetSafeAreaMode } from '../types';
 
 /** Scroll lock value meaning the content scrolls freely. */
 const UNLOCKED = -1;
 
 export type BottomSheetAnimationOptions = {
-    /** Minimum minimized height; the measured Minimized slot wins when larger. */
+    /** Minimum minimized height; the measured Header wins when larger. */
     initialHeight?: number;
+    /** Whether the Header slot is the minimized content (`headerAsMinimized`). */
+    hasMinimized: boolean;
     /** Caps the expanded height (still clamped to the screen/keyboard). */
     maxHeight?: number;
     /** Rise with the keyboard and shrink the expanded height to fit above it. */
     animateWithKeyboard: boolean;
     /** Gap kept between the screen top and the fully expanded sheet. */
     topSafeArea: number;
-    /** Padding below the scrolling content; gives way to the keyboard. */
+    /** Vertical padding of the body around the slots (`paddingY`). */
+    paddingY: number;
+    /** Space kept for the device's bottom edge (e.g. the home indicator). */
     bottomSafeArea: number;
+    /**
+     * `padding`: bottomSafeArea replaces the body's bottom padding and gives
+     * way to the keyboard. `margin`: the sheet is lifted by it instead and
+     * sits on the keyboard while that is taller.
+     */
+    bottomSafeAreaMode: BottomSheetSafeAreaMode;
     /** Backdrop opacity when fully open; fades with the sheet height. */
     backdropOpacity: number;
     /** Whether the handle (the swipe-up affordance) is rendered. */
@@ -62,10 +74,13 @@ export type BottomSheetAnimationOptions = {
  */
 export function useBottomSheetAnimation({
     initialHeight,
+    hasMinimized,
     maxHeight,
     animateWithKeyboard,
     topSafeArea,
+    paddingY,
     bottomSafeArea,
+    bottomSafeAreaMode,
     backdropOpacity,
     showHandle,
     closeAllowed,
@@ -74,14 +89,21 @@ export function useBottomSheetAnimation({
 }: BottomSheetAnimationOptions) {
     const { height: screenHeight } = useWindowDimensions();
     const keyboardHeight = useKeyboardHeight();
-    // Negative while the keyboard is open (0 → -keyboardHeight); pinned to
-    // 0 when the sheet should ignore the keyboard.
-    const keyboardOffset = useDerivedValue(() =>
-        animateWithKeyboard ? -keyboardHeight.value : 0
+    // How far the keyboard pushes the sheet up; 0 when it is ignored.
+    const keyboardLift = useDerivedValue(() =>
+        animateWithKeyboard ? keyboardHeight.value : 0
     );
-    // The pinned header (handle + minimized) and the content's natural
-    // height inside the scroll view; -1 until measured.
+    // Vertical sheet offset (negative = up): the keyboard lift, or in margin
+    // mode the bottom safe area until the keyboard is taller than it.
+    const sheetOffset = useDerivedValue(() =>
+        bottomSafeAreaMode === 'margin'
+            ? -Math.max(bottomSafeArea, keyboardLift.value)
+            : -keyboardLift.value
+    );
+    // The pinned header (handle + Header slot), the pinned footer and the
+    // content's natural height inside the scroll view; -1 until measured.
     const headerHeight = useSharedValue(-1);
+    const footerHeight = useSharedValue(-1);
     const contentHeight = useSharedValue(-1);
     const minimizedBottom = useSharedValue(0);
     const isExpanded = useSharedValue(false);
@@ -106,21 +128,33 @@ export function useBottomSheetAnimation({
     const dragBase = useSharedValue(0);
     const lastTranslationY = useSharedValue(0);
 
-    // The bottom padding gives way to the keyboard as the sheet rises above
-    // it, frame by frame; it stays when the keyboard covers the sheet.
+    // The body's bottom padding. In padding mode the bottom safe area
+    // replaces paddingY and gives way to the keyboard as the sheet rises
+    // above it, frame by frame, down to paddingY; it stays when the keyboard
+    // covers the sheet.
     const bottomPadding = useDerivedValue(() =>
-        Math.max(0, bottomSafeArea + keyboardOffset.value)
+        bottomSafeAreaMode === 'padding'
+            ? Math.max(
+                  Math.min(paddingY, bottomSafeArea),
+                  bottomSafeArea - keyboardLift.value
+              )
+            : paddingY
     );
 
     const naturalHeight = useDerivedValue(() =>
-        headerHeight.value < 0 || contentHeight.value < 0
+        headerHeight.value < 0 ||
+        footerHeight.value < 0 ||
+        contentHeight.value < 0
             ? 0
-            : headerHeight.value + contentHeight.value + bottomPadding.value
+            : paddingY +
+              headerHeight.value +
+              contentHeight.value +
+              footerHeight.value +
+              bottomPadding.value
     );
 
     const expandedHeight = useDerivedValue(() => {
-        const availableHeight =
-            screenHeight + keyboardOffset.value - topSafeArea;
+        const availableHeight = screenHeight + sheetOffset.value - topSafeArea;
         const cap =
             maxHeight === undefined
                 ? availableHeight
@@ -128,12 +162,17 @@ export function useBottomSheetAnimation({
         return Math.max(0, Math.min(naturalHeight.value, cap));
     });
 
-    // The minimized sheet clips exactly at the Minimized slot's bottom edge
-    // so nothing below it shows; initialHeight acts as a floor and only wins
-    // when larger than the measured slot. Without either, the minimized
-    // height equals the expanded height and the sheet has no minimized snap.
+    // With headerAsMinimized the minimized sheet keeps the body's padding
+    // around the Header slot (top padding above, bottom padding below);
+    // initialHeight acts as a floor and only wins when larger. Without
+    // either, the minimized height equals the expanded height and the sheet
+    // has no minimized snap.
     const minimizedHeight = useDerivedValue(() => {
-        const min = Math.max(minimizedBottom.value, initialHeight ?? 0);
+        const measured =
+            hasMinimized && minimizedBottom.value > 0
+                ? paddingY + minimizedBottom.value + bottomPadding.value
+                : 0;
+        const min = Math.max(measured, initialHeight ?? 0);
         if (min <= 0) return expandedHeight.value;
         return Math.min(min, expandedHeight.value);
     });
@@ -143,13 +182,24 @@ export function useBottomSheetAnimation({
         return isExpanded.value ? expandedHeight.value : minimizedHeight.value;
     });
 
-    // Spring to the resting height whenever it changes on the UI thread:
-    // mount-in (first layout), keyboard and content changes.
+    // Follow the resting height whenever it changes on the UI thread. A
+    // sheet already resting on it tracks keyboard-driven changes frame by
+    // frame, in lockstep with the keyboard (springing after a moving target
+    // lags and overshoots); everything else — mount-in (first layout),
+    // content changes, keyboard moves mid-animation — springs.
     useAnimatedReaction(
-        () => restingHeight.value,
-        (target) => {
+        () => ({ target: restingHeight.value, lift: keyboardLift.value }),
+        (current, previous) => {
             if (isDragging.value || isClosing.value) return;
-            sheetHeight.value = withSpring(target, SPRING_CONFIG);
+            const settled =
+                previous !== null &&
+                Math.abs(sheetHeight.value - previous.target) < 1;
+            if (settled && current.lift !== previous.lift) {
+                sheetHeight.value = current.target;
+                return;
+            }
+            if (current.target === previous?.target) return;
+            sheetHeight.value = withSpring(current.target, SPRING_CONFIG);
         }
     );
 
@@ -191,11 +241,15 @@ export function useBottomSheetAnimation({
     const pan = Gesture.Pan()
         .simultaneousWithExternalGesture(scrollGesture)
         .onBegin((event) => {
-            // The scroll viewport sits between the pinned header and the
-            // fixed bottom padding (sheet-relative coordinates).
+            // The scroll viewport sits between the pinned header (below the
+            // top padding) and the pinned footer above the bottom padding
+            // (sheet-relative coordinates); touches elsewhere drag the sheet.
             touchOnContent.value =
-                event.y >= headerHeight.value &&
-                event.y < expandedHeight.value - bottomPadding.value;
+                event.y >= paddingY + headerHeight.value &&
+                event.y <
+                    expandedHeight.value -
+                        bottomPadding.value -
+                        footerHeight.value;
             sheetOwnsDrag.value = !touchOnContent.value;
             isDragging.value = sheetOwnsDrag.value;
             // A new touch on the content stops any locked momentum.
@@ -361,18 +415,42 @@ export function useBottomSheetAnimation({
 
     const sheetAnimatedStyle = useAnimatedStyle(() => ({
         height: sheetHeight.value,
-        // Rise with the keyboard (keyboardOffset is negative while open);
-        // the gap left below is covered by the keyboard itself.
-        transform: [{ translateY: keyboardOffset.value }],
+        // Rise with the keyboard / margin safe area (sheetOffset is
+        // negative); a keyboard covers the gap left below.
+        transform: [{ translateY: sheetOffset.value }],
     }));
 
     // The body is sized to the expanded height (not the animated sheet
     // height) so animating the sheet never re-flows the content; the scroll
-    // viewport takes whatever the header and bottom padding leave.
+    // viewport takes whatever the header, footer and bottom padding leave.
     const bodyAnimatedStyle = useAnimatedStyle(() => ({
         height: expandedHeight.value,
         paddingBottom: bottomPadding.value,
     }));
+
+    // With headerAsMinimized the bottom padding below the Header can be
+    // larger than the gap above the content: content and footer fade in as
+    // the sheet leaves the minimized snap so they never peek out below it.
+    const contentAnimatedStyle = useAnimatedStyle(() => {
+        const minimized = minimizedHeight.value;
+        if (!hasMinimized || minimized >= expandedHeight.value - 1) {
+            return { opacity: 1 };
+        }
+        return {
+            opacity: interpolate(
+                sheetHeight.value,
+                [
+                    minimized,
+                    Math.min(
+                        expandedHeight.value,
+                        minimized + CONTENT_FADE_DISTANCE
+                    ),
+                ],
+                [0, 1],
+                Extrapolation.CLAMP
+            ),
+        };
+    });
 
     // Anchor on expandedHeight so the range is valid before layout fires;
     // while it is 0 the backdrop stays invisible.
@@ -395,6 +473,10 @@ export function useBottomSheetAnimation({
         headerHeight.value = event.nativeEvent.layout.height;
     };
 
+    const onFooterLayout = (event: LayoutChangeEvent) => {
+        footerHeight.value = event.nativeEvent.layout.height;
+    };
+
     const onContentSizeChange = (_width: number, height: number) => {
         contentHeight.value = height;
     };
@@ -410,11 +492,13 @@ export function useBottomSheetAnimation({
         scrollHandler,
         sheetAnimatedStyle,
         bodyAnimatedStyle,
+        contentAnimatedStyle,
         backdropAnimatedStyle,
         // Unmount exits (closed by code) continue from the live values.
-        sheetExiting: sheetExiting(keyboardOffset),
+        sheetExiting: sheetExiting(sheetOffset),
         backdropExiting: backdropExiting(backdropOpacityValue),
         onHeaderLayout,
+        onFooterLayout,
         onContentSizeChange,
         onMinimizedLayout,
         onMinimizedPress,

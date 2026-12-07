@@ -13,12 +13,14 @@ export const bottomSheetStyleDefinition = defineBottomSheetStyles({
         handleHeight: 5,
         backdropColor: colors.gray_000,
         backdropOpacity: 0.45,
-        contentPaddingX: spacings.s16,
-        contentPaddingBottom: spacings.s16,
+        paddingX: spacings.s16,
+        paddingY: spacings.s16,
+        gap: spacings.s16,
         marginX: 0,
         marginY: 0,
         topSafeArea: spacings.s40,
         bottomSafeArea: spacings.s40,
+        bottomSafeAreaMode: 'padding',
         backgroundColor: colors.surfaces.first.light,
         handleColor: colors.gray_500,
         shadowColor: colors.shadow.light,
@@ -28,6 +30,8 @@ export const bottomSheetStyleDefinition = defineBottomSheetStyles({
     influenceResolvers: {
         variant: {
             floating: {
+                // Lifted off the screen edge: the safe area stays below it.
+                bottomSafeAreaMode: 'margin',
                 marginX: spacings.s16,
                 marginY: spacings.s16,
                 topRadius: radii.l,
@@ -70,9 +74,11 @@ export const bottomSheetStyleDefinition = defineBottomSheetStyles({
                 },
             ],
         }),
+        // The body's paddingY sits above the handle; this is the space
+        // between the handle and the first slot below it.
         handleWrapper: () => ({
             alignItems: 'center',
-            paddingVertical: spacings.s12,
+            paddingBottom: spacings.s12,
         }),
         handle: (tokens) => ({
             width: tokens.handleWidth,
@@ -80,13 +86,10 @@ export const bottomSheetStyleDefinition = defineBottomSheetStyles({
             borderRadius: radii.round,
             backgroundColor: tokens.handleColor,
         }),
-        minimized: (tokens) => ({
-            paddingHorizontal: tokens.contentPaddingX,
-            paddingBottom: tokens.contentPaddingBottom,
-        }),
-        content: (tokens) => ({
-            paddingHorizontal: tokens.contentPaddingX,
-            paddingBottom: tokens.contentPaddingBottom,
-        }),
+        // Spacing (paddingX/paddingY around the slots, gap between them) is
+        // applied by the root, so it holds for render-function slots too.
+        header: () => ({}),
+        content: () => ({}),
+        footer: () => ({}),
     },
 });

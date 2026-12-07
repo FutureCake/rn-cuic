@@ -79,6 +79,26 @@ export const PaddingXY: Story = {
     ),
 };
 
+export const PaddingSides: Story = {
+    args: { padding: { top: 4, right: 8, bottom: 24, left: 40 } },
+    render: (args) => (
+        <VStack {...args} style={{ backgroundColor: '#eef2ff' }}>
+            <Box label="Padded sides" />
+            <Box label="top/right/bottom/left" />
+        </VStack>
+    ),
+};
+
+export const PaddingAxisAndSide: Story = {
+    args: { padding: { x: 32, top: 24 } },
+    render: (args) => (
+        <VStack {...args} style={{ backgroundColor: '#eef2ff' }}>
+            <Box label="Side wins over axis" />
+            <Box label="padding={{ x: 32, top: 24 }}" />
+        </VStack>
+    ),
+};
+
 export const Aligned: Story = {
     args: { align: 'center', justify: 'space-between' },
     render: (args) => (

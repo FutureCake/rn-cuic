@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 import { View } from 'react-native';
+import type { Padding } from '../../../../shared/types';
+import { resolvePadding } from '../../../../shared/utils/resolve-padding';
 
-/** Uniform padding on all sides, or split horizontal (`x`) / vertical (`y`). */
-export type StackPadding = number | { x?: number; y?: number };
+/** Padding: a number for all sides, or any mix of `x`/`y`/sides. */
+export type StackPadding = Padding;
 
 export type StackProps = Omit<ViewProps, 'style' | 'children'> & {
     /** Gap between children. */
     spacing?: number;
-    /** Inner padding: a number for all sides, or `{ x, y }`. */
+    /** Inner padding: a number for all sides, or any mix of `x`/`y`/sides. */
     padding?: StackPadding;
     /** Cross-axis alignment of children (`alignItems`). */
     align?: ViewStyle['alignItems'];
@@ -35,14 +37,6 @@ export function Stack({
     children,
     ...viewProps
 }: StackProps) {
-    const paddingStyle =
-        typeof padding === 'number'
-            ? { padding }
-            : padding && {
-                  paddingHorizontal: padding.x,
-                  paddingVertical: padding.y,
-              };
-
     return (
         <View
             {...viewProps}
@@ -53,7 +47,7 @@ export function Stack({
                     alignItems: align,
                     justifyContent: justify,
                 },
-                paddingStyle,
+                resolvePadding(padding),
                 style,
             ]}
         >

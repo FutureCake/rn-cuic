@@ -30,9 +30,16 @@ const meta = {
     argTypes: {
         closeOnPressOutside: { control: 'boolean' },
         backdrop: { control: 'boolean' },
+        headerAsMinimized: { control: 'boolean' },
         initialHeight: { control: 'number' },
         maxHeight: { control: 'number' },
+        gap: { control: 'number' },
         topSafeArea: { control: 'number' },
+        bottomSafeArea: { control: 'number' },
+        bottomSafeAreaMode: {
+            control: 'select',
+            options: ['padding', 'margin'],
+        },
         animateWithKeyboard: { control: 'boolean' },
         minimizedClosable: { control: 'boolean' },
         showHandleOnMinimized: { control: 'boolean' },
@@ -105,24 +112,55 @@ export const WithBackdrop: Story = {
 };
 
 /**
- * A Minimized slot keeps the sheet persistent by default: the handle is
- * hidden, tapping the minimized content expands, swiping down returns to
- * the minimized state, the screen behind stays interactive, and only
- * unmounting removes the sheet.
+ * Header and Footer stay pinned while only the content scrolls; the footer
+ * sits above the bottom safe area.
  */
-export const Minimized: Story = {
+export const HeaderAndFooter: Story = {
     render: (args) => (
         <SheetDemo {...args}>
-            <BottomSheet.Minimized>
+            <BottomSheet.Header>
+                <Text style={{ fontSize: 17, fontWeight: '600' }}>
+                    Pick a time
+                </Text>
+            </BottomSheet.Header>
+            <BottomSheet.Content>
+                {Array.from({ length: 40 }, (_, i) => (
+                    <Text key={i} style={{ paddingVertical: 6 }}>
+                        Slot {i + 1}
+                    </Text>
+                ))}
+            </BottomSheet.Content>
+            <BottomSheet.Footer>
+                <Button text="Confirm" onPress={() => {}} />
+            </BottomSheet.Footer>
+        </SheetDemo>
+    ),
+};
+
+/**
+ * headerAsMinimized makes the Header the minimized content and keeps the
+ * sheet persistent by default: the handle is hidden, tapping the header
+ * expands, swiping down returns to the minimized state, the screen behind
+ * stays interactive, and only unmounting removes the sheet. The footer is
+ * revealed as the sheet expands.
+ */
+export const HeaderAsMinimized: Story = {
+    args: { headerAsMinimized: true },
+    render: (args) => (
+        <SheetDemo {...args}>
+            <BottomSheet.Header>
                 <Text style={{ fontSize: 17, fontWeight: '600' }}>
                     Now playing — tap to expand
                 </Text>
-            </BottomSheet.Minimized>
+            </BottomSheet.Header>
             <BottomSheet.Content>
                 {Array.from({ length: 12 }, (_, i) => (
                     <Text key={i}>Detail row {i + 1}</Text>
                 ))}
             </BottomSheet.Content>
+            <BottomSheet.Footer>
+                <Button text="Queue" onPress={() => {}} />
+            </BottomSheet.Footer>
         </SheetDemo>
     ),
 };
@@ -132,14 +170,14 @@ export const Minimized: Story = {
  * down settles on the minimized state, a larger swipe or fling closes.
  */
 export const MinimizedClosable: Story = {
-    args: { minimizedClosable: true },
+    args: { headerAsMinimized: true, minimizedClosable: true },
     render: (args) => (
         <SheetDemo {...args}>
-            <BottomSheet.Minimized>
+            <BottomSheet.Header>
                 <Text style={{ fontWeight: '600' }}>
                     Tap to expand, fling down to close
                 </Text>
-            </BottomSheet.Minimized>
+            </BottomSheet.Header>
             <BottomSheet.Content>
                 {Array.from({ length: 12 }, (_, i) => (
                     <Text key={i}>Detail row {i + 1}</Text>
@@ -151,14 +189,14 @@ export const MinimizedClosable: Story = {
 
 /** showHandleOnMinimized restores the handle and swipe-up expansion. */
 export const MinimizedWithHandle: Story = {
-    args: { showHandleOnMinimized: true },
+    args: { headerAsMinimized: true, showHandleOnMinimized: true },
     render: (args) => (
         <SheetDemo {...args}>
-            <BottomSheet.Minimized>
+            <BottomSheet.Header>
                 <Text style={{ fontWeight: '600' }}>
                     Tap or swipe up to expand
                 </Text>
-            </BottomSheet.Minimized>
+            </BottomSheet.Header>
             <BottomSheet.Content>
                 {Array.from({ length: 12 }, (_, i) => (
                     <Text key={i}>Detail row {i + 1}</Text>
@@ -168,7 +206,7 @@ export const MinimizedWithHandle: Story = {
     ),
 };
 
-/** An explicit initialHeight defines the minimized snap without a Minimized slot. */
+/** An explicit initialHeight defines the minimized snap without headerAsMinimized. */
 export const InitialHeight: Story = {
     args: { initialHeight: 180, maxHeight: 500 },
     render: (args) => (
@@ -184,19 +222,23 @@ export const InitialHeight: Story = {
 
 /** All slots composed; a composed Handle implies showHandleOnMinimized. */
 export const ComposedSlots: Story = {
+    args: { headerAsMinimized: true },
     render: (args) => (
         <SheetDemo {...args}>
             <BottomSheet.Handle>
                 <Text style={{ paddingBottom: 4 }}>⌃</Text>
             </BottomSheet.Handle>
-            <BottomSheet.Minimized>
+            <BottomSheet.Header>
                 <Text style={{ fontWeight: '600' }}>Minimized summary</Text>
-            </BottomSheet.Minimized>
+            </BottomSheet.Header>
             <BottomSheet.Content style={{ gap: 8 }}>
                 {Array.from({ length: 10 }, (_, i) => (
                     <Text key={i}>Expandable row {i + 1}</Text>
                 ))}
             </BottomSheet.Content>
+            <BottomSheet.Footer>
+                <Text>Pinned footer</Text>
+            </BottomSheet.Footer>
         </SheetDemo>
     ),
 };
@@ -247,6 +289,32 @@ export const KeyboardAvoidance: Story = {
             <BottomSheet.Content>
                 <TextField header="Name" placeholder="Start typing…" />
             </BottomSheet.Content>
+        </SheetDemo>
+    ),
+};
+
+/**
+ * bottomSafeAreaMode="margin" lifts the sheet off the screen edge by the
+ * bottom safe area instead of padding it inside; the sheet keeps its
+ * regular bottom paddingY and sits on the keyboard while that is taller.
+ * The prop overrides the `bottomSafeAreaMode` token; the preset's
+ * `floating` variant already uses `margin`.
+ */
+export const SafeAreaAsMargin: Story = {
+    args: { bottomSafeAreaMode: 'margin' },
+    render: (args) => (
+        <SheetDemo {...args}>
+            <BottomSheet.Header>
+                <Text style={{ fontWeight: '600' }}>
+                    Lifted by the safe area
+                </Text>
+            </BottomSheet.Header>
+            <BottomSheet.Content>
+                <TextField header="Name" placeholder="Start typing…" />
+            </BottomSheet.Content>
+            <BottomSheet.Footer>
+                <Button text="Save" onPress={() => {}} />
+            </BottomSheet.Footer>
         </SheetDemo>
     ),
 };

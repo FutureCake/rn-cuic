@@ -16,4 +16,20 @@ export const VELOCITY_THRESHOLD = 1000;
 export const DISMISS_FLING_VELOCITY = 2000;
 export const DISMISS_FLING_DISTANCE = 0.5;
 export const DISMISS_DURATION = 300;
-export const SPRING_CONFIG = { damping: 40, stiffness: 220 };
+/**
+ * Height (pt) above the minimized snap over which content and footer fade
+ * in, so they never peek out below a minimized header.
+ */
+export const CONTENT_FADE_DISTANCE = 48;
+/**
+ * Critically damped (damping = 2·√(stiffness·mass)) so the sheet settles
+ * without bouncing; overshootClamping stops a fling's momentum from carrying
+ * it past the snap. `mass` must be explicit: Reanimated 4 defaults it to 4,
+ * which would make this config underdamped.
+ */
+export const SPRING_CONFIG = {
+    mass: 1,
+    stiffness: 300,
+    damping: 35,
+    overshootClamping: true,
+};

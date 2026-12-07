@@ -349,10 +349,11 @@ function Showcase() {
                     topSafeArea={100}
                     onClose={() => setSheetOpen(false)}
                     showHandleOnMinimized
+                    headerAsMinimized
                 >
-                    <BottomSheet.Minimized>
+                    <BottomSheet.Header>
                         <Text>Quick note — tap to expand</Text>
-                    </BottomSheet.Minimized>
+                    </BottomSheet.Header>
                     <BottomSheet.Content>
                         <TextField
                             header="Note"
@@ -363,6 +364,13 @@ function Showcase() {
                             text is abnoxiously long
                         </Text>
                     </BottomSheet.Content>
+                    <BottomSheet.Footer>
+                        <Button
+                            variant="ghost"
+                            text="Cancel"
+                            onPress={() => setSheetOpen(false)}
+                        />
+                    </BottomSheet.Footer>
                 </BottomSheet>
             )}
 

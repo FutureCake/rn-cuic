@@ -1,13 +1,15 @@
 import type { ReactElement, ReactNode } from 'react';
 import { extractSingletonSlots } from '../../../../shared/utils/extract-singleton-slots';
 import { BottomSheetContent } from '../slots/content';
+import { BottomSheetFooter } from '../slots/footer';
 import { BottomSheetHandle } from '../slots/handle';
-import { BottomSheetMinimized } from '../slots/minimized';
+import { BottomSheetHeader } from '../slots/header';
 
 export type BottomSheetSlots = {
     handleSlot: ReactElement | undefined;
-    minimizedSlot: ReactElement | undefined;
+    headerSlot: ReactElement | undefined;
     contentSlot: ReactElement | undefined;
+    footerSlot: ReactElement | undefined;
 };
 
 /**
@@ -18,12 +20,13 @@ export type BottomSheetSlots = {
 export function useBottomSheetSlots(children: ReactNode): BottomSheetSlots {
     const { slots, rest } = extractSingletonSlots('BottomSheet', children, {
         Handle: BottomSheetHandle,
-        Minimized: BottomSheetMinimized,
+        Header: BottomSheetHeader,
         Content: BottomSheetContent,
+        Footer: BottomSheetFooter,
     });
     if (__DEV__ && rest.length > 0) {
         console.warn(
-            'BottomSheet: children must be BottomSheet.Handle, BottomSheet.Minimized or BottomSheet.Content slots; other children are ignored.'
+            'BottomSheet: children must be BottomSheet.Handle, BottomSheet.Header, BottomSheet.Content or BottomSheet.Footer slots; other children are ignored.'
         );
     }
     if (__DEV__ && slots.Content === undefined) {
@@ -31,7 +34,8 @@ export function useBottomSheetSlots(children: ReactNode): BottomSheetSlots {
     }
     return {
         handleSlot: slots.Handle,
-        minimizedSlot: slots.Minimized,
+        headerSlot: slots.Header,
         contentSlot: slots.Content,
+        footerSlot: slots.Footer,
     };
 }
