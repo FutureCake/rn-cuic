@@ -75,9 +75,12 @@ export type SurfaceProps<
     color?: ColorValue;
     /** Overrides the resolved corner radius. */
     radius?: number;
-    /** Inner padding; when set, children are wrapped in a Box. */
+    /** Inner padding, applied by the Box wrapping the children. */
     padding?: BoxPadding;
-    /** Flex factor of the surface; defaults to 1 (fill the available space). */
+    /**
+     * Flex factor of the surface and its inner Box; defaults to 1 (fill the
+     * available space).
+     */
     flex?: ViewStyle['flex'];
     styleOverrides?: StyleOverrides<SurfaceSlotStyles>;
     /** Merged into the surface slot override. */

@@ -15,8 +15,9 @@ export type BottomSheetSlotStyles = {
     sheet: ViewStyle;
     handleWrapper: ViewStyle;
     handle: ViewStyle;
-    minimized: ViewStyle;
+    header: ViewStyle;
     content: ViewStyle;
+    footer: ViewStyle;
 };
 
 export type BottomSheetTokens = {
@@ -30,8 +31,16 @@ export type BottomSheetTokens = {
     backdropColor: ColorValue;
     /** Backdrop opacity when the sheet is fully open; fades with position. */
     backdropOpacity: number;
-    contentPaddingX: number;
-    contentPaddingBottom: number;
+    /** Horizontal padding of the sheet body around all slots. */
+    paddingX: number;
+    /**
+     * Vertical padding of the sheet body around all slots: above the first
+     * (the handle when shown) and below the last. In `padding`
+     * bottomSafeAreaMode the bottom safe area replaces the bottom one.
+     */
+    paddingY: number;
+    /** Space between the header, content and footer slots that are present. */
+    gap: number;
     /** Horizontal gap between the sheet and the screen's side edges. */
     marginX: number;
     /** Gap between the sheet and the screen's bottom edge. */
@@ -39,18 +48,31 @@ export type BottomSheetTokens = {
     /** Minimum gap kept between the screen top and the sheet. */
     topSafeArea: number;
     /**
-     * Padding kept below the content inside the sheet (e.g. for the home
-     * indicator); it stays fixed while the content scrolls and gives way to
-     * the keyboard as the sheet rises above it (kept when
-     * `animateWithKeyboard` is false).
+     * Space kept for the screen's bottom edge (e.g. the home indicator),
+     * applied as bottom padding or as a margin below the sheet depending on
+     * `bottomSafeAreaMode`. Either way it gives way to the keyboard as the
+     * sheet rises above it (kept when `animateWithKeyboard` is false).
      */
     bottomSafeArea: number;
+    /**
+     * How the bottom safe area is applied: `padding` inside the sheet or
+     * `margin` below it (see the `bottomSafeAreaMode` prop, which overrides
+     * this per instance).
+     */
+    bottomSafeAreaMode: BottomSheetSafeAreaMode;
     /** Color of the shadow the sheet casts; `transparent` for none. */
     shadowColor: ColorValue;
     /** Vertical shadow offset; negative casts it upward, off the sheet's top. */
     shadowOffsetY: number;
     shadowBlur: number;
 };
+
+/**
+ * How the bottom safe area is applied: `padding` inside the sheet (its
+ * background reaches the screen edge) or `margin` below it (the sheet is
+ * lifted off the screen edge).
+ */
+export type BottomSheetSafeAreaMode = 'padding' | 'margin';
 
 /**
  * `grounded` sits flush against the bottom screen edge; `floating` is lifted
@@ -105,8 +127,8 @@ export type BottomSheetProps<
     /**
      * Pressing outside the sheet closes it (requires `onClose`). The press
      * catcher also blocks touches on the screen behind. Ignored while the
-     * sheet is persistent (Minimized slot without `minimizedClosable`), so
-     * the screen behind stays interactive. Defaults to true.
+     * sheet is persistent (`headerAsMinimized` without `minimizedClosable`),
+     * so the screen behind stays interactive. Defaults to true.
      */
     closeOnPressOutside?: boolean;
     /**
@@ -116,13 +138,27 @@ export type BottomSheetProps<
      */
     backdrop?: boolean;
     /**
-     * Minimum minimized-state height. The height measured from the
-     * Minimized slot still wins when it is larger, so its content is never
-     * cut off; when neither is present the sheet opens fully expanded.
+     * Use BottomSheet.Header as the minimized content: the sheet opens
+     * clipped just below the header (handle included when shown), tapping
+     * the header expands it, and swiping down settles back on it. Requires a
+     * Header slot. Defaults to false — the header is then only pinned above
+     * the scrolling content.
+     */
+    headerAsMinimized?: boolean;
+    /**
+     * Minimum minimized-state height. The height measured from the Header
+     * (with `headerAsMinimized`) still wins when it is larger, so its
+     * content is never cut off; when neither applies the sheet opens fully
+     * expanded.
      */
     initialHeight?: number;
     /** Caps the expanded height (still clamped to the screen/keyboard). */
     maxHeight?: number;
+    /**
+     * Space between the header, content and footer slots; overrides the
+     * `gap` token per instance.
+     */
+    gap?: number;
     /**
      * Minimum gap kept between the screen top and the expanded sheet, also
      * while the keyboard is open; overrides the `topSafeArea` token per
@@ -130,13 +166,30 @@ export type BottomSheetProps<
      */
     topSafeArea?: number;
     /**
+     * Space kept for the screen's bottom edge (e.g. the home indicator);
+     * overrides the `bottomSafeArea` token per instance.
+     */
+    bottomSafeArea?: number;
+    /**
+     * Overrides the `bottomSafeAreaMode` token per instance (the preset uses
+     * `padding` for `grounded` and `margin` for `floating`).
+     * `padding`: the bottom safe area replaces the sheet body's
+     * bottom `paddingY`, so the sheet background reaches the screen edge;
+     * it also stays below a minimized header. `margin`: the sheet is lifted
+     * off the screen edge by it (on top of the variant's `marginY`) and
+     * keeps its regular bottom padding. In both modes it gives way to the
+     * keyboard as the sheet rises above it.
+     */
+    bottomSafeAreaMode?: BottomSheetSafeAreaMode;
+    /**
      * Rise with the keyboard and shrink the expanded height so the sheet
-     * stays above it (the content scrolls when it no longer fits). When false the sheet ignores the keyboard entirely
-     * and may be covered by it. Defaults to true.
+     * stays above it (the content scrolls when it no longer fits). When false
+     * the sheet ignores the keyboard entirely and may be covered by it.
+     * Defaults to true.
      */
     animateWithKeyboard?: boolean;
     /**
-     * Whether a sheet with a Minimized slot can be closed by the user: a
+     * Whether a `headerAsMinimized` sheet can be closed by the user: a
      * swipe or fling down from expanded settles on the minimized state first;
      * from there it closes, as does a strong, long fling straight from
      * expanded (requires `onClose`). Defaults to false — swiping down
@@ -145,21 +198,22 @@ export type BottomSheetProps<
      */
     minimizedClosable?: boolean;
     /**
-     * Show the grab handle even when a Minimized slot is present, which
-     * also enables swiping up to expand (otherwise tapping the minimized
-     * content is the only way up). Composing BottomSheet.Handle implies
-     * this. Defaults to false.
+     * Show the grab handle even with `headerAsMinimized`, which also
+     * enables swiping up to expand (otherwise tapping the header is the only
+     * way up). Composing BottomSheet.Handle implies this. Defaults to false.
      */
     showHandleOnMinimized?: boolean;
     /** Fired when the sheet settles on the expanded or minimized snap point. */
     onExpandedChange?: (expanded: boolean) => void;
     /**
      * Slot elements only: BottomSheet.Content (required) plus optional
-     * BottomSheet.Handle and BottomSheet.Minimized, rendered in a fixed
-     * order: handle, minimized, content. Each slot is a singleton — only
-     * the first instance renders; extras and non-slot children are ignored
-     * with a dev warning. Slots nested inside fragments or other elements
-     * are not extracted — keep them direct children.
+     * BottomSheet.Handle, BottomSheet.Header and BottomSheet.Footer,
+     * rendered in a fixed order: handle, header, content, footer. Only the
+     * content scrolls; handle and header stay pinned above it and the
+     * footer below it. Each slot is a singleton — only the first instance
+     * renders; extras and non-slot children are ignored with a dev warning.
+     * Slots nested inside fragments or other elements are not extracted —
+     * keep them direct children.
      */
     children?: ReactNode;
     /** Visual variant; falls back to the factory default. */

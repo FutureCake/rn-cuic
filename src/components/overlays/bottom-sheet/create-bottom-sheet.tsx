@@ -6,8 +6,9 @@ import { ContextProvider } from './context';
 import { useBottomSheetAnimation } from './hooks/use-bottom-sheet-animation';
 import { useBottomSheetSlots } from './hooks/use-bottom-sheet-slots';
 import { BottomSheetContent } from './slots/content';
+import { BottomSheetFooter } from './slots/footer';
 import { BottomSheetHandle } from './slots/handle';
-import { BottomSheetMinimized } from './slots/minimized';
+import { BottomSheetHeader } from './slots/header';
 import type { BottomSheetBuilderOptions, BottomSheetProps } from './types';
 
 /** Structural only; visuals belong to the slot styles. */
@@ -26,14 +27,16 @@ const structural = StyleSheet.create({
     // Absolute and sized to the expanded height so the animated sheet
     // height never re-flows the content while animating.
     body: { position: 'absolute', top: 0, left: 0, right: 0 },
-    // Handle + minimized stay pinned above the scrolling content.
+    // Handle + header stay pinned above the scrolling content, the footer
+    // below it; only the scroll view gives up height when space runs out.
     header: { flexShrink: 0 },
+    footer: { flexShrink: 0 },
 });
 
 /**
  * Bind shared behavior to the configured style hooks. The sheet is
  * mount-controlled: it springs in on mount (to the minimized snap when one
- * exists, else fully open), is dismissed by gesture or outside press when
+ * exists — `headerAsMinimized` or `initialHeight` — else fully open), is dismissed by gesture or outside press when
  * allowed, and reports dismissal through `onClose`.
  */
 export function createBottomSheet<
@@ -48,9 +51,13 @@ export function createBottomSheet<
         onClose,
         closeOnPressOutside = true,
         backdrop = false,
+        headerAsMinimized = false,
         initialHeight,
         maxHeight,
+        gap: gapProp,
         topSafeArea: topSafeAreaProp,
+        bottomSafeArea: bottomSafeAreaProp,
+        bottomSafeAreaMode: bottomSafeAreaModeProp,
         animateWithKeyboard = true,
         minimizedClosable = false,
         showHandleOnMinimized = false,
@@ -72,16 +79,20 @@ export function createBottomSheet<
                 sheet: [styleOverrides?.sheet, style],
             },
         });
-        const { bottomSafeArea, backdropOpacity } = tokens;
+        const { paddingX, paddingY, backdropOpacity } = tokens;
         const topSafeArea = topSafeAreaProp ?? tokens.topSafeArea;
+        const bottomSafeArea = bottomSafeAreaProp ?? tokens.bottomSafeArea;
+        const bottomSafeAreaMode =
+            bottomSafeAreaModeProp ?? tokens.bottomSafeAreaMode;
+        const gap = gapProp ?? tokens.gap;
 
         // Children are slot elements only; each slot is a singleton. The
-        // fixed render order (handle → minimized → content) also keeps the
-        // Minimized slot a direct header child so its layout can be measured.
-        const { handleSlot, minimizedSlot, contentSlot } =
+        // fixed render order (handle → header → content → footer) also keeps
+        // the Header slot a direct header child so its layout can be measured.
+        const { handleSlot, headerSlot, contentSlot, footerSlot } =
             useBottomSheetSlots(children);
 
-        const hasMinimized = minimizedSlot !== undefined;
+        const hasMinimized = headerAsMinimized && headerSlot !== undefined;
         // A minimized sheet without `minimizedClosable` is persistent: the
         // user cannot dismiss it and the screen behind stays interactive.
         const persistent = hasMinimized && !minimizedClosable;
@@ -92,9 +103,14 @@ export function createBottomSheet<
         // hides it (tap to expand) unless opted in or explicitly composed.
         const showHandle =
             !hasMinimized || showHandleOnMinimized || handleSlot !== undefined;
+        if (__DEV__ && headerAsMinimized && headerSlot === undefined) {
+            console.warn(
+                'BottomSheet: `headerAsMinimized` needs a BottomSheet.Header child.'
+            );
+        }
         if (__DEV__ && backdrop && persistent) {
             console.warn(
-                'BottomSheet: `backdrop` is ignored while the sheet is persistent (Minimized slot without `minimizedClosable`).'
+                'BottomSheet: `backdrop` is ignored while the sheet is persistent (`headerAsMinimized` without `minimizedClosable`).'
             );
         }
         if (__DEV__ && minimizedClosable && onClose === undefined) {
@@ -110,20 +126,25 @@ export function createBottomSheet<
             scrollHandler,
             sheetAnimatedStyle,
             bodyAnimatedStyle,
+            contentAnimatedStyle,
             backdropAnimatedStyle,
             sheetExiting,
             backdropExiting,
             onHeaderLayout,
+            onFooterLayout,
             onContentSizeChange,
             onMinimizedLayout,
             onMinimizedPress,
             onOutsidePress,
         } = useBottomSheetAnimation({
             initialHeight,
+            hasMinimized,
             maxHeight,
             animateWithKeyboard,
             topSafeArea,
+            paddingY,
             bottomSafeArea,
+            bottomSafeAreaMode,
             backdropOpacity,
             showHandle,
             closeAllowed,
@@ -133,7 +154,13 @@ export function createBottomSheet<
 
         return (
             <ContextProvider
-                value={{ styles, tokens, onMinimizedLayout, onMinimizedPress }}
+                value={{
+                    styles,
+                    tokens,
+                    headerAsMinimized: hasMinimized,
+                    onMinimizedLayout,
+                    onMinimizedPress,
+                }}
             >
                 {showOverlay && (
                     <AnimatedPressable
@@ -161,15 +188,26 @@ export function createBottomSheet<
                     >
                         <Animated.View
                             onLayout={onLayout}
-                            style={[structural.body, bodyAnimatedStyle]}
+                            style={[
+                                structural.body,
+                                {
+                                    paddingTop: paddingY,
+                                    paddingHorizontal: paddingX,
+                                },
+                                // Animated bottom padding (safe area/keyboard).
+                                bodyAnimatedStyle,
+                            ]}
                         >
                             <Animated.View
                                 onLayout={onHeaderLayout}
-                                style={structural.header}
+                                style={[
+                                    structural.header,
+                                    headerSlot && { paddingBottom: gap },
+                                ]}
                             >
                                 {showHandle &&
                                     (handleSlot ?? <BottomSheetHandle />)}
-                                {minimizedSlot}
+                                {headerSlot}
                             </Animated.View>
                             <GestureDetector gesture={scrollGesture}>
                                 <Animated.ScrollView
@@ -180,10 +218,21 @@ export function createBottomSheet<
                                     // Only bounce when the content overflows.
                                     alwaysBounceVertical={false}
                                     keyboardShouldPersistTaps="handled"
+                                    style={contentAnimatedStyle}
                                 >
                                     {contentSlot}
                                 </Animated.ScrollView>
                             </GestureDetector>
+                            <Animated.View
+                                onLayout={onFooterLayout}
+                                style={[
+                                    structural.footer,
+                                    footerSlot && { paddingTop: gap },
+                                    contentAnimatedStyle,
+                                ]}
+                            >
+                                {footerSlot}
+                            </Animated.View>
                         </Animated.View>
                     </Animated.View>
                 </GestureDetector>
@@ -193,7 +242,8 @@ export function createBottomSheet<
 
     return Object.assign(BottomSheetRoot, {
         Handle: BottomSheetHandle,
-        Minimized: BottomSheetMinimized,
+        Header: BottomSheetHeader,
         Content: BottomSheetContent,
+        Footer: BottomSheetFooter,
     });
 }

@@ -2,6 +2,7 @@ import { Children } from 'react';
 import { View } from 'react-native';
 import type { StackProps } from './shared';
 import { Stack } from './shared';
+import { resolvePaddingSides } from '../../../shared/utils/resolve-padding';
 
 /** Shift per layer: a number for both axes, or split `{ x, y }`. */
 export type ZStackOffset = number | { x?: number; y?: number };
@@ -24,25 +25,24 @@ export type ZStackProps = Omit<StackProps, 'direction' | 'spacing'> & {
  */
 export function ZStack({
     offset = 0,
-    padding = 0,
+    padding,
     style,
     children,
     ...stackProps
 }: ZStackProps) {
     const x = typeof offset === 'number' ? offset : (offset.x ?? 0);
     const y = typeof offset === 'number' ? offset : (offset.y ?? 0);
-    const px = typeof padding === 'number' ? padding : (padding.x ?? 0);
-    const py = typeof padding === 'number' ? padding : (padding.y ?? 0);
+    const sides = resolvePaddingSides(padding);
     const layers = Children.toArray(children);
     const steps = Math.max(layers.length - 1, 0);
 
     // Reserve room for the fanned-out layers on the side they fan towards,
     // on top of the user's padding.
     const paddingStyle = {
-        paddingLeft: px + (x < 0 ? steps * -x : 0),
-        paddingRight: px + (x > 0 ? steps * x : 0),
-        paddingTop: py + (y < 0 ? steps * -y : 0),
-        paddingBottom: py + (y > 0 ? steps * y : 0),
+        paddingLeft: sides.left + (x < 0 ? steps * -x : 0),
+        paddingRight: sides.right + (x > 0 ? steps * x : 0),
+        paddingTop: sides.top + (y < 0 ? steps * -y : 0),
+        paddingBottom: sides.bottom + (y > 0 ? steps * y : 0),
     };
 
     return (

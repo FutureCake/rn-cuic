@@ -46,3 +46,19 @@ export type Fonts = Partial<Record<FontRole, FontSpec>>;
 export type StyleOverrides<SlotStyles extends object> = {
     [Slot in keyof SlotStyles]?: StyleProp<SlotStyles[Slot]>;
 };
+
+/**
+ * Padding as a number for all sides, or an object combining axes (`x`, `y`)
+ * and individual sides (`top`, `right`, `bottom`, `left`). A side wins over
+ * its axis, so `{ x: 16, left: 4 }` gives left 4 and right 16.
+ */
+export type Padding =
+    | number
+    | {
+          x?: number;
+          y?: number;
+          top?: number;
+          right?: number;
+          bottom?: number;
+          left?: number;
+      };

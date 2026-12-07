@@ -5,8 +5,10 @@ import type { SurfaceBuilderOptions, SurfaceProps } from './types';
 /**
  * Bind shared behavior once, at factory creation. The surface is a pure
  * visual: a themed container whose fill, border and shadow come from the
- * resolved tokens. `flex` (default 1), `color`/`radius` override those tokens per instance;
- * `padding` wraps children in a Box.
+ * resolved tokens. `color`/`radius` override those tokens per instance.
+ * Children always render inside a Box that owns `padding` and `flex`
+ * (default 1); the surface takes the same `flex` so it sizes the same way
+ * in its parent, keeping both layers in sync.
  */
 export function createSurface<
     Variant extends string,
@@ -53,11 +55,9 @@ export function createSurface<
                 {...props}
                 style={styles.surface}
             >
-                {padding === undefined ? (
-                    children
-                ) : (
-                    <Box padding={padding}>{children}</Box>
-                )}
+                <Box padding={padding} flex={flex}>
+                    {children}
+                </Box>
             </Animated.View>
         );
     };
