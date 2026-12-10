@@ -17,8 +17,8 @@ export const DISMISS_FLING_VELOCITY = 2000;
 export const DISMISS_FLING_DISTANCE = 0.5;
 export const DISMISS_DURATION = 300;
 /**
- * Height (pt) above the minimized snap over which content and footer fade
- * in, so they never peek out below a minimized header.
+ * Height (pt) above the minimized snap over which everything but the
+ * minimized slot fades in, so nothing peeks out below a minimized header.
  */
 export const CONTENT_FADE_DISTANCE = 48;
 /**

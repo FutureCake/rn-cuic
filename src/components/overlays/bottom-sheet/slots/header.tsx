@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type {
     GestureResponderEvent,
-    LayoutChangeEvent,
     PressableProps,
     StyleProp,
     ViewStyle,
@@ -23,59 +22,44 @@ export type BottomSheetHeaderProps = Omit<
 > & {
     style?: StyleProp<ViewStyle>;
     /**
-     * A render function replaces the measuring pressable, so with the root's
-     * `headerAsMinimized` the minimized height can no longer be derived and
-     * tap-to-expand is lost — pair it with the root's `initialHeight` and
-     * your own press handling.
+     * A render function replaces the pressable, so with the root's
+     * `minimizedContent="header"` tap-to-expand is lost — pair it with the
+     * root's `showHandleOnMinimized` so the sheet can still be swiped up.
      */
     children?: ReactNode | ((props: BottomSheetHeaderRenderProps) => ReactNode);
 };
 
 /**
  * Pinned above the scrolling content, below the handle. With the root's
- * `headerAsMinimized` it doubles as the minimized content: the root derives
- * the minimized height from its layout and tapping it expands the sheet.
+ * `minimizedContent="header"` it doubles as the minimized content: the root
+ * derives the minimized height from it and tapping it expands the sheet.
  * Must be a direct child of BottomSheet.
  */
 export function BottomSheetHeader({
     children,
     style,
-    onLayout,
     onPress,
     ...props
 }: BottomSheetHeaderProps) {
-    const {
-        styles,
-        tokens,
-        headerAsMinimized,
-        onMinimizedLayout,
-        onMinimizedPress,
-    } = useSlotContext('BottomSheet.Header');
+    const { styles, tokens, minimizedContent, onMinimizedPress } =
+        useSlotContext('BottomSheet.Header');
+    const minimized = minimizedContent === 'header';
 
     if (typeof children === 'function') {
         return <>{children({ tokens, style: [styles.header, style] })}</>;
     }
 
-    const handleLayout = (event: LayoutChangeEvent) => {
-        if (headerAsMinimized) {
-            const { y, height } = event.nativeEvent.layout;
-            onMinimizedLayout(y + height);
-        }
-        onLayout?.(event);
-    };
-
     const handlePress = (event: GestureResponderEvent) => {
-        if (headerAsMinimized) onMinimizedPress();
+        if (minimized) onMinimizedPress();
         onPress?.(event);
     };
 
     return (
         <AnimatedPressable
-            accessibilityRole={headerAsMinimized ? 'button' : undefined}
-            accessibilityLabel={headerAsMinimized ? 'Expand' : undefined}
+            accessibilityRole={minimized ? 'button' : undefined}
+            accessibilityLabel={minimized ? 'Expand' : undefined}
             {...props}
             onPress={handlePress}
-            onLayout={handleLayout}
             style={[styles.header, style]}
         >
             {children}

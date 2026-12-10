@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { ContextProvider } from './context';
@@ -24,16 +24,17 @@ const structural = StyleSheet.create({
 
 /**
  * Bind shared behavior to the configured style hooks. The wizard owns its
- * step: it starts at `initialStep`, is navigated through `useWizard()` and
- * reports changes through `onStepChange`. Only the active step is mounted;
- * step changes slide it in from the side it lies on.
+ * step: it starts at `step`, is navigated through `useWizard()` or a new
+ * `step` prop, and reports changes through
+ * `onStepChange`. Only the active step is mounted; step changes slide it in
+ * from the side it lies on.
  */
 export function createWizard<Theme extends string>({
     useStyles,
     useTheme,
 }: WizardBuilderOptions<Theme>) {
     function WizardRoot({
-        initialStep = 0,
+        step: stepProp,
         onStepChange,
         onComplete,
         children,
@@ -59,7 +60,7 @@ export function createWizard<Theme extends string>({
         }
 
         const [current, setCurrent] = useState(() =>
-            clampStep(initialStep, steps)
+            clampStep(stepProp ?? 0, steps)
         );
         // Steps may be removed at runtime; never index past the last one.
         const step = clampStep(current, steps);
@@ -80,6 +81,15 @@ export function createWizard<Theme extends string>({
             setCurrent(nextStep);
             onStepChange?.(nextStep);
         };
+
+        // A new `step` prop slides in like goTo, from the side it lies on.
+        // Not derived during render: the direction is a shared value, which
+        // must not be written while rendering. Only a prop change navigates,
+        // so `goTo` (new every render) stays out of the dependencies.
+        useEffect(() => {
+            if (stepProp !== undefined) goTo(stepProp);
+            // eslint-disable-next-line react-hooks/exhaustive-deps
+        }, [stepProp]);
 
         const controls: WizardControls = {
             step,

@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { AnimatedPressable } from '../../../shared/libs/reanimated';
@@ -15,8 +15,9 @@ import type { BottomSheetBuilderOptions, BottomSheetProps } from './types';
 const structural = StyleSheet.create({
     backdrop: { ...StyleSheet.absoluteFill },
     // Bottom-anchored clipping window: the animated height reveals the top
-    // portion of the body and nothing can overflow the sheet's bounds.
-    // Slot styles may lift or inset it with bottom/left/right offsets.
+    // portion of the body (above a pinned footer, when there is one) and
+    // nothing can overflow the sheet's bounds. Slot styles may lift or
+    // inset it with bottom/left/right offsets.
     sheet: {
         position: 'absolute',
         bottom: 0,
@@ -24,11 +25,18 @@ const structural = StyleSheet.create({
         right: 0,
         overflow: 'hidden',
     },
-    // Absolute and sized to the expanded height so the animated sheet
-    // height never re-flows the content while animating.
+    // Top padding + handle stay at the sheet's top edge; a pinned
+    // (minimized) footer stays at its bottom edge.
+    top: { flexShrink: 0 },
+    // Clips the body below the top region and above a pinned footer (else
+    // at the sheet's bottom edge). The body is top-anchored, so it moves
+    // with the sheet's top edge and slides out from behind a pinned footer.
+    viewport: { flex: 1, overflow: 'hidden' },
+    // Absolute and sized to its share of the expanded height so the
+    // animated sheet height never re-flows the content while animating.
     body: { position: 'absolute', top: 0, left: 0, right: 0 },
-    // Handle + header stay pinned above the scrolling content, the footer
-    // below it; only the scroll view gives up height when space runs out.
+    // Header stays pinned above the scrolling content, the footer below it;
+    // only the scroll view gives up height when space runs out.
     header: { flexShrink: 0 },
     footer: { flexShrink: 0 },
 });
@@ -36,8 +44,9 @@ const structural = StyleSheet.create({
 /**
  * Bind shared behavior to the configured style hooks. The sheet is
  * mount-controlled: it springs in on mount (to the minimized snap when one
- * exists — `headerAsMinimized` or `initialHeight` — else fully open), is dismissed by gesture or outside press when
- * allowed, and reports dismissal through `onClose`.
+ * exists — `minimizedContent` or `initialHeight` — else fully open), is
+ * dismissed by gesture or outside press when allowed, and reports dismissal
+ * through `onClose`.
  */
 export function createBottomSheet<
     Variant extends string,
@@ -51,7 +60,7 @@ export function createBottomSheet<
         onClose,
         closeOnPressOutside = true,
         backdrop = false,
-        headerAsMinimized = false,
+        minimizedContent: minimizedContentProp,
         initialHeight,
         maxHeight,
         gap: gapProp,
@@ -86,13 +95,22 @@ export function createBottomSheet<
             bottomSafeAreaModeProp ?? tokens.bottomSafeAreaMode;
         const gap = gapProp ?? tokens.gap;
 
-        // Children are slot elements only; each slot is a singleton. The
-        // fixed render order (handle → header → content → footer) also keeps
-        // the Header slot a direct header child so its layout can be measured.
+        // Children are slot elements only; each slot is a singleton, rendered
+        // in a fixed order (handle → header → content → footer) inside
+        // wrappers the root measures.
         const { handleSlot, headerSlot, contentSlot, footerSlot } =
             useBottomSheetSlots(children);
 
-        const hasMinimized = headerAsMinimized && headerSlot !== undefined;
+        // The minimized content only applies when its slot is composed.
+        const minimizedContent =
+            (minimizedContentProp === 'header' && headerSlot) ||
+            (minimizedContentProp === 'footer' && footerSlot)
+                ? minimizedContentProp
+                : undefined;
+        const hasMinimized = minimizedContent !== undefined;
+        // A minimized footer is pinned to the sheet's bottom edge, outside
+        // the body; header and content are revealed above it.
+        const footerPinned = minimizedContent === 'footer';
         // A minimized sheet without `minimizedClosable` is persistent: the
         // user cannot dismiss it and the screen behind stays interactive.
         const persistent = hasMinimized && !minimizedClosable;
@@ -103,14 +121,14 @@ export function createBottomSheet<
         // hides it (tap to expand) unless opted in or explicitly composed.
         const showHandle =
             !hasMinimized || showHandleOnMinimized || handleSlot !== undefined;
-        if (__DEV__ && headerAsMinimized && headerSlot === undefined) {
+        if (__DEV__ && minimizedContentProp !== undefined && !hasMinimized) {
             console.warn(
-                'BottomSheet: `headerAsMinimized` needs a BottomSheet.Header child.'
+                `BottomSheet: \`minimizedContent="${minimizedContentProp}"\` needs a BottomSheet.${minimizedContentProp === 'header' ? 'Header' : 'Footer'} child.`
             );
         }
         if (__DEV__ && backdrop && persistent) {
             console.warn(
-                'BottomSheet: `backdrop` is ignored while the sheet is persistent (`headerAsMinimized` without `minimizedClosable`).'
+                'BottomSheet: `backdrop` is ignored while the sheet is persistent (`minimizedContent` without `minimizedClosable`).'
             );
         }
         if (__DEV__ && minimizedClosable && onClose === undefined) {
@@ -126,23 +144,25 @@ export function createBottomSheet<
             scrollHandler,
             sheetAnimatedStyle,
             bodyAnimatedStyle,
-            contentAnimatedStyle,
+            bottomPaddingAnimatedStyle,
+            revealAnimatedStyle,
             backdropAnimatedStyle,
             sheetExiting,
             backdropExiting,
+            onTopLayout,
             onHeaderLayout,
             onFooterLayout,
             onContentSizeChange,
-            onMinimizedLayout,
             onMinimizedPress,
             onOutsidePress,
         } = useBottomSheetAnimation({
             initialHeight,
-            hasMinimized,
+            minimizedContent,
             maxHeight,
             animateWithKeyboard,
             topSafeArea,
             paddingY,
+            gap,
             bottomSafeArea,
             bottomSafeAreaMode,
             backdropOpacity,
@@ -157,8 +177,7 @@ export function createBottomSheet<
                 value={{
                     styles,
                     tokens,
-                    headerAsMinimized: hasMinimized,
-                    onMinimizedLayout,
+                    minimizedContent,
                     onMinimizedPress,
                 }}
             >
@@ -186,54 +205,88 @@ export function createBottomSheet<
                             sheetAnimatedStyle,
                         ]}
                     >
-                        <Animated.View
-                            onLayout={onLayout}
+                        <View
+                            onLayout={onTopLayout}
                             style={[
-                                structural.body,
+                                structural.top,
                                 {
                                     paddingTop: paddingY,
                                     paddingHorizontal: paddingX,
                                 },
-                                // Animated bottom padding (safe area/keyboard).
-                                bodyAnimatedStyle,
                             ]}
                         >
+                            {showHandle &&
+                                (handleSlot ?? <BottomSheetHandle />)}
+                        </View>
+                        <View style={structural.viewport}>
                             <Animated.View
-                                onLayout={onHeaderLayout}
+                                onLayout={onLayout}
                                 style={[
-                                    structural.header,
-                                    headerSlot && { paddingBottom: gap },
+                                    structural.body,
+                                    { paddingHorizontal: paddingX },
+                                    // The gap above a pinned footer stays in
+                                    // the body; otherwise the body ends with
+                                    // the bottom padding (safe area/keyboard).
+                                    footerPinned
+                                        ? { paddingBottom: gap }
+                                        : bottomPaddingAnimatedStyle,
+                                    bodyAnimatedStyle,
                                 ]}
                             >
-                                {showHandle &&
-                                    (handleSlot ?? <BottomSheetHandle />)}
-                                {headerSlot}
-                            </Animated.View>
-                            <GestureDetector gesture={scrollGesture}>
-                                <Animated.ScrollView
-                                    ref={scrollRef}
-                                    onScroll={scrollHandler}
-                                    scrollEventThrottle={16}
-                                    onContentSizeChange={onContentSizeChange}
-                                    // Only bounce when the content overflows.
-                                    alwaysBounceVertical={false}
-                                    keyboardShouldPersistTaps="handled"
-                                    style={contentAnimatedStyle}
+                                <Animated.View
+                                    onLayout={onHeaderLayout}
+                                    style={[
+                                        structural.header,
+                                        headerSlot && { paddingBottom: gap },
+                                        footerPinned && revealAnimatedStyle,
+                                    ]}
                                 >
-                                    {contentSlot}
-                                </Animated.ScrollView>
-                            </GestureDetector>
+                                    {headerSlot}
+                                </Animated.View>
+                                <GestureDetector gesture={scrollGesture}>
+                                    <Animated.ScrollView
+                                        ref={scrollRef}
+                                        onScroll={scrollHandler}
+                                        scrollEventThrottle={16}
+                                        onContentSizeChange={
+                                            onContentSizeChange
+                                        }
+                                        // Only bounce when the content overflows.
+                                        alwaysBounceVertical={false}
+                                        keyboardShouldPersistTaps="handled"
+                                        style={revealAnimatedStyle}
+                                    >
+                                        {contentSlot}
+                                    </Animated.ScrollView>
+                                </GestureDetector>
+                                {!footerPinned && (
+                                    <Animated.View
+                                        onLayout={onFooterLayout}
+                                        style={[
+                                            structural.footer,
+                                            footerSlot && { paddingTop: gap },
+                                            revealAnimatedStyle,
+                                        ]}
+                                    >
+                                        {footerSlot}
+                                    </Animated.View>
+                                )}
+                            </Animated.View>
+                        </View>
+                        {footerPinned && (
                             <Animated.View
-                                onLayout={onFooterLayout}
                                 style={[
                                     structural.footer,
-                                    footerSlot && { paddingTop: gap },
-                                    contentAnimatedStyle,
+                                    { paddingHorizontal: paddingX },
+                                    bottomPaddingAnimatedStyle,
                                 ]}
                             >
-                                {footerSlot}
+                                {/* Measured apart from the animated padding. */}
+                                <View onLayout={onFooterLayout}>
+                                    {footerSlot}
+                                </View>
                             </Animated.View>
-                        </Animated.View>
+                        )}
                     </Animated.View>
                 </GestureDetector>
             </ContextProvider>

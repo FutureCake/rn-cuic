@@ -349,7 +349,7 @@ function Showcase() {
                     topSafeArea={100}
                     onClose={() => setSheetOpen(false)}
                     showHandleOnMinimized
-                    headerAsMinimized
+                    minimizedContent="header"
                 >
                     <BottomSheet.Header>
                         <Text>Quick note — tap to expand</Text>

@@ -74,7 +74,7 @@ export const bottomSheetStyleDefinition = defineBottomSheetStyles({
                 },
             ],
         }),
-        // The body's paddingY sits above the handle; this is the space
+        // The sheet's top paddingY sits above the handle; this is the space
         // between the handle and the first slot below it.
         handleWrapper: () => ({
             alignItems: 'center',

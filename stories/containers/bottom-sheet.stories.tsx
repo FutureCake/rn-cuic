@@ -30,7 +30,10 @@ const meta = {
     argTypes: {
         closeOnPressOutside: { control: 'boolean' },
         backdrop: { control: 'boolean' },
-        headerAsMinimized: { control: 'boolean' },
+        minimizedContent: {
+            control: 'select',
+            options: ['header', 'footer'],
+        },
         initialHeight: { control: 'number' },
         maxHeight: { control: 'number' },
         gap: { control: 'number' },
@@ -138,14 +141,14 @@ export const HeaderAndFooter: Story = {
 };
 
 /**
- * headerAsMinimized makes the Header the minimized content and keeps the
- * sheet persistent by default: the handle is hidden, tapping the header
+ * minimizedContent="header" makes the Header the minimized content and keeps
+ * the sheet persistent by default: the handle is hidden, tapping the header
  * expands, swiping down returns to the minimized state, the screen behind
  * stays interactive, and only unmounting removes the sheet. The footer is
  * revealed as the sheet expands.
  */
 export const HeaderAsMinimized: Story = {
-    args: { headerAsMinimized: true },
+    args: { minimizedContent: 'header' },
     render: (args) => (
         <SheetDemo {...args}>
             <BottomSheet.Header>
@@ -166,11 +169,40 @@ export const HeaderAsMinimized: Story = {
 };
 
 /**
+ * minimizedContent="footer" makes the Footer the minimized content: it stays
+ * pinned to the bottom while the header and content slide up above it.
+ * Tapping the footer (outside its buttons) expands the sheet.
+ */
+export const FooterAsMinimized: Story = {
+    args: { minimizedContent: 'footer' },
+    render: (args) => (
+        <SheetDemo {...args} showHandleOnMinimized>
+            <BottomSheet.Header>
+                <Text style={{ fontSize: 17, fontWeight: '600' }}>
+                    Your cart
+                </Text>
+            </BottomSheet.Header>
+            <BottomSheet.Content>
+                {Array.from({ length: 12 }, (_, i) => (
+                    <Text key={i}>Item {i + 1}</Text>
+                ))}
+            </BottomSheet.Content>
+            <BottomSheet.Footer>
+                <Text style={{ fontWeight: '600', paddingBottom: 8 }}>
+                    12 items — tap to expand
+                </Text>
+                <Button text="Checkout" onPress={() => {}} />
+            </BottomSheet.Footer>
+        </SheetDemo>
+    ),
+};
+
+/**
  * minimizedClosable lets the user dismiss a minimized sheet: a small swipe
  * down settles on the minimized state, a larger swipe or fling closes.
  */
 export const MinimizedClosable: Story = {
-    args: { headerAsMinimized: true, minimizedClosable: true },
+    args: { minimizedContent: 'header', minimizedClosable: true },
     render: (args) => (
         <SheetDemo {...args}>
             <BottomSheet.Header>
@@ -189,7 +221,7 @@ export const MinimizedClosable: Story = {
 
 /** showHandleOnMinimized restores the handle and swipe-up expansion. */
 export const MinimizedWithHandle: Story = {
-    args: { headerAsMinimized: true, showHandleOnMinimized: true },
+    args: { minimizedContent: 'header', showHandleOnMinimized: true },
     render: (args) => (
         <SheetDemo {...args}>
             <BottomSheet.Header>
@@ -206,7 +238,7 @@ export const MinimizedWithHandle: Story = {
     ),
 };
 
-/** An explicit initialHeight defines the minimized snap without headerAsMinimized. */
+/** An explicit initialHeight defines the minimized snap without minimizedContent. */
 export const InitialHeight: Story = {
     args: { initialHeight: 180, maxHeight: 500 },
     render: (args) => (
@@ -222,7 +254,7 @@ export const InitialHeight: Story = {
 
 /** All slots composed; a composed Handle implies showHandleOnMinimized. */
 export const ComposedSlots: Story = {
-    args: { headerAsMinimized: true },
+    args: { minimizedContent: 'header' },
     render: (args) => (
         <SheetDemo {...args}>
             <BottomSheet.Handle>

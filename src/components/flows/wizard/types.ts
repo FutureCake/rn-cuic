@@ -72,12 +72,19 @@ export type WizardProps<Theme extends string = ThemeMode> = Omit<
     'children' | 'style'
 > & {
     /**
-     * The step shown on mount, 0-based and clamped to the valid range. The
-     * wizard owns its step afterwards; navigate through `useWizard()`.
-     * Defaults to 0.
+     * The step shown on mount, 0-based and clamped to the valid range;
+     * defaults to 0. A later change slides there like `goTo`, for
+     * navigation that can't sit inside the wizard (like chips stuck to a
+     * parent ScrollView). Navigation through `useWizard()` still works and
+     * is reported through `onStepChange`; the wizard keeps its own step,
+     * so a parent that changes `step` but ignores `onStepChange` drifts out
+     * of sync when something inside the wizard navigates.
      */
-    initialStep?: number;
-    /** Fired after every step change with the new step. */
+    step?: number;
+    /**
+     * Fired after every step change with the new step, including one made
+     * through the `step` prop.
+     */
     onStepChange?: (step: number) => void;
     /** Fired when `next()` is called on the last step. */
     onComplete?: () => void;

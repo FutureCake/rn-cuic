@@ -5,6 +5,8 @@ import { HStack, useWizard, type WizardProps } from 'rn-cuic';
 import { withRenderContainer } from '../helpers/render-container';
 import {
     Button,
+    Chip,
+    Chips,
     ProgressIndicator,
     Surface,
     Text,
@@ -17,13 +19,13 @@ const meta = {
     component: Wizard,
     decorators: [withRenderContainer],
     args: {
-        initialStep: 0,
+        step: 0,
         onStepChange: () => {},
         onComplete: () => {},
     },
     argTypes: {
-        // Read on mount only; remount the story to see a change.
-        initialStep: { control: 'number' },
+        // A change slides there like goTo.
+        step: { control: 'number' },
         onStepChange: { action: 'stepChange' },
         onComplete: { action: 'complete' },
     },
@@ -89,7 +91,7 @@ export const Default: Story = {
 };
 
 function OutsideProgressDemo(args: WizardProps) {
-    const [step, setStep] = useState(args.initialStep ?? 0);
+    const [step, setStep] = useState(args.step ?? 0);
     return (
         <View style={{ gap: 32 }}>
             <ProgressIndicator
@@ -121,6 +123,52 @@ function OutsideProgressDemo(args: WizardProps) {
  */
 export const OutsideProgress: Story = {
     render: (args) => <OutsideProgressDemo {...args} />,
+};
+
+const sections = ['Details', 'Hours', 'Contact'];
+
+function OutsideNavigationDemo(args: WizardProps) {
+    const [step, setStep] = useState(args.step ?? 0);
+    return (
+        <View style={{ gap: 16 }}>
+            <Chips
+                layout="horizontal"
+                value={step}
+                onChange={(next) => {
+                    // Tapping the selected chip deselects it; keep the step.
+                    if (typeof next === 'number') setStep(next);
+                }}
+            >
+                {sections.map((title, index) => (
+                    <Chip key={title} value={index} text={title} />
+                ))}
+            </Chips>
+            <Wizard
+                {...args}
+                step={step}
+                onStepChange={(next) => {
+                    setStep(next);
+                    args.onStepChange?.(next);
+                }}
+            >
+                {sections.map((title) => (
+                    <Wizard.Step key={title}>
+                        <Text variant="title">{title}</Text>
+                    </Wizard.Step>
+                ))}
+                <WizardNav />
+            </Wizard>
+        </View>
+    );
+}
+
+/**
+ * Chips outside the wizard set its `step` prop; a change slides in from
+ * the side it lies on. Back/Next still work and keep the chips in sync
+ * through `onStepChange`.
+ */
+export const OutsideNavigation: Story = {
+    render: (args) => <OutsideNavigationDemo {...args} />,
 };
 
 /** Step content can call the hook; the Wizard.Step itself stays a direct child. */

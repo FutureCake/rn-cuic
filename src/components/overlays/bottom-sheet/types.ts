@@ -75,6 +75,12 @@ export type BottomSheetTokens = {
 export type BottomSheetSafeAreaMode = 'padding' | 'margin';
 
 /**
+ * The slot a minimized sheet shows: `header` reveals the rest of the sheet
+ * below it, `footer` stays pinned to the bottom and reveals the rest above it.
+ */
+export type BottomSheetMinimizedContent = 'header' | 'footer';
+
+/**
  * `grounded` sits flush against the bottom screen edge; `floating` is lifted
  * and inset from the screen edges.
  */
@@ -127,7 +133,7 @@ export type BottomSheetProps<
     /**
      * Pressing outside the sheet closes it (requires `onClose`). The press
      * catcher also blocks touches on the screen behind. Ignored while the
-     * sheet is persistent (`headerAsMinimized` without `minimizedClosable`),
+     * sheet is persistent (`minimizedContent` without `minimizedClosable`),
      * so the screen behind stays interactive. Defaults to true.
      */
     closeOnPressOutside?: boolean;
@@ -138,18 +144,19 @@ export type BottomSheetProps<
      */
     backdrop?: boolean;
     /**
-     * Use BottomSheet.Header as the minimized content: the sheet opens
-     * clipped just below the header (handle included when shown), tapping
-     * the header expands it, and swiping down settles back on it. Requires a
-     * Header slot. Defaults to false — the header is then only pinned above
-     * the scrolling content.
+     * Use BottomSheet.Header or BottomSheet.Footer as the minimized content:
+     * the sheet opens showing only that slot (plus the handle when shown),
+     * tapping the slot expands the sheet, and swiping down settles back on
+     * it. `header`: content and footer are revealed below the header.
+     * `footer`: the footer stays pinned to the bottom and header and content
+     * are revealed above it. Requires the matching slot. Unset by default —
+     * header and footer are then only pinned around the scrolling content.
      */
-    headerAsMinimized?: boolean;
+    minimizedContent?: BottomSheetMinimizedContent;
     /**
-     * Minimum minimized-state height. The height measured from the Header
-     * (with `headerAsMinimized`) still wins when it is larger, so its
-     * content is never cut off; when neither applies the sheet opens fully
-     * expanded.
+     * Minimum minimized-state height. The height measured from the
+     * `minimizedContent` slot still wins when it is larger, so its content is
+     * never cut off; when neither applies the sheet opens fully expanded.
      */
     initialHeight?: number;
     /** Caps the expanded height (still clamped to the screen/keyboard). */
@@ -175,7 +182,8 @@ export type BottomSheetProps<
      * `padding` for `grounded` and `margin` for `floating`).
      * `padding`: the bottom safe area replaces the sheet body's
      * bottom `paddingY`, so the sheet background reaches the screen edge;
-     * it also stays below a minimized header. `margin`: the sheet is lifted
+     * it also stays below a minimized header or footer. `margin`: the sheet
+     * is lifted
      * off the screen edge by it (on top of the variant's `marginY`) and
      * keeps its regular bottom padding. In both modes it gives way to the
      * keyboard as the sheet rises above it.
@@ -189,7 +197,7 @@ export type BottomSheetProps<
      */
     animateWithKeyboard?: boolean;
     /**
-     * Whether a `headerAsMinimized` sheet can be closed by the user: a
+     * Whether a `minimizedContent` sheet can be closed by the user: a
      * swipe or fling down from expanded settles on the minimized state first;
      * from there it closes, as does a strong, long fling straight from
      * expanded (requires `onClose`). Defaults to false — swiping down
@@ -198,8 +206,8 @@ export type BottomSheetProps<
      */
     minimizedClosable?: boolean;
     /**
-     * Show the grab handle even with `headerAsMinimized`, which also
-     * enables swiping up to expand (otherwise tapping the header is the only
+     * Show the grab handle even with `minimizedContent`, which also enables
+     * swiping up to expand (otherwise tapping the minimized slot is the only
      * way up). Composing BottomSheet.Handle implies this. Defaults to false.
      */
     showHandleOnMinimized?: boolean;

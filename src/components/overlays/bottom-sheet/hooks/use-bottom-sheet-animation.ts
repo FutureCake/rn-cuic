@@ -29,24 +29,36 @@ import {
     SPRING_CONFIG,
     VELOCITY_THRESHOLD,
 } from '../constants';
-import type { BottomSheetSafeAreaMode } from '../types';
+import type {
+    BottomSheetMinimizedContent,
+    BottomSheetSafeAreaMode,
+} from '../types';
 
 /** Scroll lock value meaning the content scrolls freely. */
 const UNLOCKED = -1;
 
 export type BottomSheetAnimationOptions = {
-    /** Minimum minimized height; the measured Header wins when larger. */
+    /** Minimum minimized height; the measured minimized slot wins when larger. */
     initialHeight?: number;
-    /** Whether the Header slot is the minimized content (`headerAsMinimized`). */
-    hasMinimized: boolean;
+    /**
+     * The slot that is the minimized content (its slot is composed), if any.
+     * `footer` pins the footer and bottom padding below the body.
+     */
+    minimizedContent: BottomSheetMinimizedContent | undefined;
     /** Caps the expanded height (still clamped to the screen/keyboard). */
     maxHeight?: number;
     /** Rise with the keyboard and shrink the expanded height to fit above it. */
     animateWithKeyboard: boolean;
     /** Gap kept between the screen top and the fully expanded sheet. */
     topSafeArea: number;
-    /** Vertical padding of the body around the slots (`paddingY`). */
+    /** Vertical padding of the sheet around the slots (`paddingY`). */
     paddingY: number;
+    /**
+     * Space between the header, content and footer. The header wrapper holds
+     * the gap below it; a pinned (minimized) footer does not hold the gap
+     * above it, the body does.
+     */
+    gap: number;
     /** Space kept for the device's bottom edge (e.g. the home indicator). */
     bottomSafeArea: number;
     /**
@@ -74,11 +86,12 @@ export type BottomSheetAnimationOptions = {
  */
 export function useBottomSheetAnimation({
     initialHeight,
-    hasMinimized,
+    minimizedContent,
     maxHeight,
     animateWithKeyboard,
     topSafeArea,
     paddingY,
+    gap,
     bottomSafeArea,
     bottomSafeAreaMode,
     backdropOpacity,
@@ -100,12 +113,15 @@ export function useBottomSheetAnimation({
             ? -Math.max(bottomSafeArea, keyboardLift.value)
             : -keyboardLift.value
     );
-    // The pinned header (handle + Header slot), the pinned footer and the
-    // content's natural height inside the scroll view; -1 until measured.
+    const footerPinned = minimizedContent === 'footer';
+    // The top region (paddingY + handle), the pinned header (Header slot +
+    // gap), the pinned footer (Footer slot, plus the gap above it unless
+    // footerPinned) and the content's natural height inside the scroll
+    // view; -1 until measured.
+    const topHeight = useSharedValue(-1);
     const headerHeight = useSharedValue(-1);
     const footerHeight = useSharedValue(-1);
     const contentHeight = useSharedValue(-1);
-    const minimizedBottom = useSharedValue(0);
     const isExpanded = useSharedValue(false);
     const isDragging = useSharedValue(false);
     // Set once the exit animation starts; from then on nothing (keyboard,
@@ -142,13 +158,15 @@ export function useBottomSheetAnimation({
     );
 
     const naturalHeight = useDerivedValue(() =>
+        topHeight.value < 0 ||
         headerHeight.value < 0 ||
         footerHeight.value < 0 ||
         contentHeight.value < 0
             ? 0
-            : paddingY +
+            : topHeight.value +
               headerHeight.value +
               contentHeight.value +
+              (footerPinned ? gap : 0) +
               footerHeight.value +
               bottomPadding.value
     );
@@ -162,15 +180,21 @@ export function useBottomSheetAnimation({
         return Math.max(0, Math.min(naturalHeight.value, cap));
     });
 
-    // With headerAsMinimized the minimized sheet keeps the body's padding
-    // around the Header slot (top padding above, bottom padding below);
+    // With minimizedContent the minimized sheet shows the top region (top
+    // padding + handle), the minimized slot and the bottom padding;
     // initialHeight acts as a floor and only wins when larger. Without
     // either, the minimized height equals the expanded height and the sheet
     // has no minimized snap.
     const minimizedHeight = useDerivedValue(() => {
+        const slotHeight =
+            minimizedContent === 'header'
+                ? headerHeight.value - gap
+                : minimizedContent === 'footer'
+                  ? footerHeight.value
+                  : 0;
         const measured =
-            hasMinimized && minimizedBottom.value > 0
-                ? paddingY + minimizedBottom.value + bottomPadding.value
+            slotHeight > 0 && topHeight.value >= 0
+                ? topHeight.value + slotHeight + bottomPadding.value
                 : 0;
         const min = Math.max(measured, initialHeight ?? 0);
         if (min <= 0) return expandedHeight.value;
@@ -242,14 +266,21 @@ export function useBottomSheetAnimation({
         .simultaneousWithExternalGesture(scrollGesture)
         .onBegin((event) => {
             // The scroll viewport sits between the pinned header (below the
-            // top padding) and the pinned footer above the bottom padding
+            // top region) and the pinned footer above the bottom padding
             // (sheet-relative coordinates); touches elsewhere drag the sheet.
+            // A pinned footer covers the body from the sheet's bottom edge
+            // up, wherever the sheet currently is.
+            const below = bottomPadding.value + footerHeight.value;
             touchOnContent.value =
-                event.y >= paddingY + headerHeight.value &&
+                event.y >= topHeight.value + headerHeight.value &&
                 event.y <
-                    expandedHeight.value -
-                        bottomPadding.value -
-                        footerHeight.value;
+                    (footerPinned
+                        ? Math.min(
+                              sheetHeight.value,
+                              expandedHeight.value - gap
+                          )
+                        : expandedHeight.value) -
+                        below;
             sheetOwnsDrag.value = !touchOnContent.value;
             isDragging.value = sheetOwnsDrag.value;
             // A new touch on the content stops any locked momentum.
@@ -420,20 +451,36 @@ export function useBottomSheetAnimation({
         transform: [{ translateY: sheetOffset.value }],
     }));
 
-    // The body is sized to the expanded height (not the animated sheet
-    // height) so animating the sheet never re-flows the content; the scroll
-    // viewport takes whatever the header, footer and bottom padding leave.
+    // The body (everything below the top region, minus a pinned footer and
+    // the bottom padding) is sized to its share of the expanded height, not
+    // the animated sheet height, so animating the sheet never re-flows the
+    // content; the scroll viewport takes whatever the other parts leave.
     const bodyAnimatedStyle = useAnimatedStyle(() => ({
-        height: expandedHeight.value,
+        height: Math.max(
+            0,
+            expandedHeight.value -
+                Math.max(0, topHeight.value) -
+                (footerPinned
+                    ? Math.max(0, footerHeight.value) + bottomPadding.value
+                    : 0)
+        ),
+    }));
+
+    // Applied to the sheet's last part: the body, or the pinned footer.
+    const bottomPaddingAnimatedStyle = useAnimatedStyle(() => ({
         paddingBottom: bottomPadding.value,
     }));
 
-    // With headerAsMinimized the bottom padding below the Header can be
-    // larger than the gap above the content: content and footer fade in as
-    // the sheet leaves the minimized snap so they never peek out below it.
-    const contentAnimatedStyle = useAnimatedStyle(() => {
+    // Everything but the minimized slot fades in as the sheet leaves the
+    // minimized snap. With a minimized header the bottom padding below it can
+    // be larger than the gap above the content, so this also keeps content
+    // and footer from peeking out below it.
+    const revealAnimatedStyle = useAnimatedStyle(() => {
         const minimized = minimizedHeight.value;
-        if (!hasMinimized || minimized >= expandedHeight.value - 1) {
+        if (
+            minimizedContent === undefined ||
+            minimized >= expandedHeight.value - 1
+        ) {
             return { opacity: 1 };
         }
         return {
@@ -469,6 +516,10 @@ export function useBottomSheetAnimation({
         opacity: backdropOpacityValue.value,
     }));
 
+    const onTopLayout = (event: LayoutChangeEvent) => {
+        topHeight.value = event.nativeEvent.layout.height;
+    };
+
     const onHeaderLayout = (event: LayoutChangeEvent) => {
         headerHeight.value = event.nativeEvent.layout.height;
     };
@@ -481,10 +532,6 @@ export function useBottomSheetAnimation({
         contentHeight.value = height;
     };
 
-    const onMinimizedLayout = (bottom: number) => {
-        minimizedBottom.value = bottom;
-    };
-
     return {
         pan,
         scrollGesture,
@@ -492,15 +539,16 @@ export function useBottomSheetAnimation({
         scrollHandler,
         sheetAnimatedStyle,
         bodyAnimatedStyle,
-        contentAnimatedStyle,
+        bottomPaddingAnimatedStyle,
+        revealAnimatedStyle,
         backdropAnimatedStyle,
         // Unmount exits (closed by code) continue from the live values.
         sheetExiting: sheetExiting(sheetOffset),
         backdropExiting: backdropExiting(backdropOpacityValue),
+        onTopLayout,
         onHeaderLayout,
         onFooterLayout,
         onContentSizeChange,
-        onMinimizedLayout,
         onMinimizedPress,
         onOutsidePress,
     };
