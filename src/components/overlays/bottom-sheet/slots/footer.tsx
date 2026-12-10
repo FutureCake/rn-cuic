@@ -23,8 +23,9 @@ export type BottomSheetFooterProps = Omit<
     style?: StyleProp<ViewStyle>;
     /**
      * A render function replaces the pressable, so with the root's
-     * `minimizedContent="footer"` tap-to-expand is lost — pair it with the
-     * root's `showHandleOnMinimized` so the sheet can still be swiped up.
+     * `minimizedContent="footer"` (or `"both"`) tap-to-expand is lost — pair
+     * it with the root's `showHandleOnMinimized` so the sheet can still be
+     * swiped up.
      */
     children?: ReactNode | ((props: BottomSheetFooterRenderProps) => ReactNode);
 };
@@ -33,10 +34,10 @@ export type BottomSheetFooterProps = Omit<
  * Pinned below the scrolling content (e.g. actions), above the bottom safe
  * area. By default it belongs to the expanded sheet: while minimized it is
  * clipped away with the content and revealed as the sheet expands. With the
- * root's `minimizedContent="footer"` it is the minimized content instead: it
- * stays pinned to the sheet's bottom, header and content are revealed above
- * it, and tapping it expands the sheet. Must be a direct child of
- * BottomSheet.
+ * root's `minimizedContent="footer"` (or `"both"`) it is (part of) the
+ * minimized content instead: it stays pinned to the sheet's bottom, whatever
+ * is not minimized is revealed above it, and tapping it expands the sheet.
+ * Must be a direct child of BottomSheet.
  */
 export function BottomSheetFooter({
     children,
@@ -44,9 +45,12 @@ export function BottomSheetFooter({
     onPress,
     ...props
 }: BottomSheetFooterProps) {
-    const { styles, tokens, minimizedContent, onMinimizedPress } =
-        useSlotContext('BottomSheet.Footer');
-    const minimized = minimizedContent === 'footer';
+    const {
+        styles,
+        tokens,
+        footerMinimized: minimized,
+        onMinimizedPress,
+    } = useSlotContext('BottomSheet.Footer');
 
     if (typeof children === 'function') {
         return <>{children({ tokens, style: [styles.footer, style] })}</>;

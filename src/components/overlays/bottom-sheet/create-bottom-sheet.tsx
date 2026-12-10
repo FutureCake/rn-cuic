@@ -9,7 +9,11 @@ import { BottomSheetContent } from './slots/content';
 import { BottomSheetFooter } from './slots/footer';
 import { BottomSheetHandle } from './slots/handle';
 import { BottomSheetHeader } from './slots/header';
-import type { BottomSheetBuilderOptions, BottomSheetProps } from './types';
+import type {
+    BottomSheetBuilderOptions,
+    BottomSheetMinimizedContent,
+    BottomSheetProps,
+} from './types';
 
 /** Structural only; visuals belong to the slot styles. */
 const structural = StyleSheet.create({
@@ -101,16 +105,28 @@ export function createBottomSheet<
         const { handleSlot, headerSlot, contentSlot, footerSlot } =
             useBottomSheetSlots(children);
 
-        // The minimized content only applies when its slot is composed.
-        const minimizedContent =
-            (minimizedContentProp === 'header' && headerSlot) ||
-            (minimizedContentProp === 'footer' && footerSlot)
-                ? minimizedContentProp
-                : undefined;
+        // The minimized content only applies to composed slots; `both`
+        // falls back to whichever of the two is composed.
+        const wantsHeader =
+            minimizedContentProp === 'header' ||
+            minimizedContentProp === 'both';
+        const wantsFooter =
+            minimizedContentProp === 'footer' ||
+            minimizedContentProp === 'both';
+        const headerMinimized = wantsHeader && headerSlot !== undefined;
+        const footerMinimized = wantsFooter && footerSlot !== undefined;
+        const minimizedContent: BottomSheetMinimizedContent | undefined =
+            headerMinimized && footerMinimized
+                ? 'both'
+                : headerMinimized
+                  ? 'header'
+                  : footerMinimized
+                    ? 'footer'
+                    : undefined;
         const hasMinimized = minimizedContent !== undefined;
         // A minimized footer is pinned to the sheet's bottom edge, outside
-        // the body; header and content are revealed above it.
-        const footerPinned = minimizedContent === 'footer';
+        // the body; whatever is not minimized is revealed above it.
+        const footerPinned = footerMinimized;
         // A minimized sheet without `minimizedClosable` is persistent: the
         // user cannot dismiss it and the screen behind stays interactive.
         const persistent = hasMinimized && !minimizedClosable;
@@ -121,9 +137,18 @@ export function createBottomSheet<
         // hides it (tap to expand) unless opted in or explicitly composed.
         const showHandle =
             !hasMinimized || showHandleOnMinimized || handleSlot !== undefined;
-        if (__DEV__ && minimizedContentProp !== undefined && !hasMinimized) {
+        if (__DEV__ && minimizedContent !== minimizedContentProp) {
+            const missing = [
+                wantsHeader && !headerMinimized && 'BottomSheet.Header',
+                wantsFooter && !footerMinimized && 'BottomSheet.Footer',
+            ]
+                .filter(Boolean)
+                .join(' and a ');
+            const fallback = hasMinimized
+                ? `; falling back to "${minimizedContent}"`
+                : '';
             console.warn(
-                `BottomSheet: \`minimizedContent="${minimizedContentProp}"\` needs a BottomSheet.${minimizedContentProp === 'header' ? 'Header' : 'Footer'} child.`
+                `BottomSheet: \`minimizedContent="${minimizedContentProp}"\` needs a ${missing} child${fallback}.`
             );
         }
         if (__DEV__ && backdrop && persistent) {
@@ -144,6 +169,7 @@ export function createBottomSheet<
             scrollHandler,
             sheetAnimatedStyle,
             bodyAnimatedStyle,
+            viewportAnimatedStyle,
             bottomPaddingAnimatedStyle,
             revealAnimatedStyle,
             backdropAnimatedStyle,
@@ -177,7 +203,8 @@ export function createBottomSheet<
                 value={{
                     styles,
                     tokens,
-                    minimizedContent,
+                    headerMinimized,
+                    footerMinimized,
                     onMinimizedPress,
                 }}
             >
@@ -218,7 +245,13 @@ export function createBottomSheet<
                             {showHandle &&
                                 (handleSlot ?? <BottomSheetHandle />)}
                         </View>
-                        <View style={structural.viewport}>
+                        <Animated.View
+                            style={[
+                                structural.viewport,
+                                minimizedContent === 'both' &&
+                                    viewportAnimatedStyle,
+                            ]}
+                        >
                             <Animated.View
                                 onLayout={onLayout}
                                 style={[
@@ -238,7 +271,11 @@ export function createBottomSheet<
                                     style={[
                                         structural.header,
                                         headerSlot && { paddingBottom: gap },
-                                        footerPinned && revealAnimatedStyle,
+                                        // Revealed above a pinned footer
+                                        // unless minimized itself.
+                                        footerPinned &&
+                                            !headerMinimized &&
+                                            revealAnimatedStyle,
                                     ]}
                                 >
                                     {headerSlot}
@@ -272,7 +309,7 @@ export function createBottomSheet<
                                     </Animated.View>
                                 )}
                             </Animated.View>
-                        </View>
+                        </Animated.View>
                         {footerPinned && (
                             <Animated.View
                                 style={[

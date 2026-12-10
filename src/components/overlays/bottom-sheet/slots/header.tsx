@@ -23,17 +23,18 @@ export type BottomSheetHeaderProps = Omit<
     style?: StyleProp<ViewStyle>;
     /**
      * A render function replaces the pressable, so with the root's
-     * `minimizedContent="header"` tap-to-expand is lost — pair it with the
-     * root's `showHandleOnMinimized` so the sheet can still be swiped up.
+     * `minimizedContent="header"` (or `"both"`) tap-to-expand is lost — pair
+     * it with the root's `showHandleOnMinimized` so the sheet can still be
+     * swiped up.
      */
     children?: ReactNode | ((props: BottomSheetHeaderRenderProps) => ReactNode);
 };
 
 /**
  * Pinned above the scrolling content, below the handle. With the root's
- * `minimizedContent="header"` it doubles as the minimized content: the root
- * derives the minimized height from it and tapping it expands the sheet.
- * Must be a direct child of BottomSheet.
+ * `minimizedContent="header"` (or `"both"`) it doubles as the minimized
+ * content: the root derives the minimized height from it and tapping it
+ * expands the sheet. Must be a direct child of BottomSheet.
  */
 export function BottomSheetHeader({
     children,
@@ -41,9 +42,12 @@ export function BottomSheetHeader({
     onPress,
     ...props
 }: BottomSheetHeaderProps) {
-    const { styles, tokens, minimizedContent, onMinimizedPress } =
-        useSlotContext('BottomSheet.Header');
-    const minimized = minimizedContent === 'header';
+    const {
+        styles,
+        tokens,
+        headerMinimized: minimized,
+        onMinimizedPress,
+    } = useSlotContext('BottomSheet.Header');
 
     if (typeof children === 'function') {
         return <>{children({ tokens, style: [styles.header, style] })}</>;

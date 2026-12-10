@@ -75,10 +75,12 @@ export type BottomSheetTokens = {
 export type BottomSheetSafeAreaMode = 'padding' | 'margin';
 
 /**
- * The slot a minimized sheet shows: `header` reveals the rest of the sheet
- * below it, `footer` stays pinned to the bottom and reveals the rest above it.
+ * The slot(s) a minimized sheet shows: `header` reveals the rest of the sheet
+ * below it, `footer` stays pinned to the bottom and reveals the rest above it,
+ * `both` shows the header above the pinned footer and reveals the content
+ * between them.
  */
-export type BottomSheetMinimizedContent = 'header' | 'footer';
+export type BottomSheetMinimizedContent = 'header' | 'footer' | 'both';
 
 /**
  * `grounded` sits flush against the bottom screen edge; `floating` is lifted
@@ -144,13 +146,16 @@ export type BottomSheetProps<
      */
     backdrop?: boolean;
     /**
-     * Use BottomSheet.Header or BottomSheet.Footer as the minimized content:
-     * the sheet opens showing only that slot (plus the handle when shown),
-     * tapping the slot expands the sheet, and swiping down settles back on
-     * it. `header`: content and footer are revealed below the header.
+     * Use BottomSheet.Header, BottomSheet.Footer or both as the minimized
+     * content: the sheet opens showing only those slots (plus the handle when
+     * shown), tapping one expands the sheet, and swiping down settles back on
+     * them. `header`: content and footer are revealed below the header.
      * `footer`: the footer stays pinned to the bottom and header and content
-     * are revealed above it. Requires the matching slot. Unset by default —
-     * header and footer are then only pinned around the scrolling content.
+     * are revealed above it. `both`: the header sits above the pinned footer
+     * and the content is revealed between them. Requires the matching slots;
+     * `both` falls back to whichever of the two is composed. Unset by
+     * default — header and footer are then only pinned around the scrolling
+     * content.
      */
     minimizedContent?: BottomSheetMinimizedContent;
     /**

@@ -1,19 +1,18 @@
 import type { ResolvedComponentResult } from '../../../providers-and-hooks';
 import { createSlotContext } from '../../../shared';
-import type {
-    BottomSheetMinimizedContent,
-    BottomSheetStyleDefinition,
-} from './types';
+import type { BottomSheetStyleDefinition } from './types';
 
 /** Fixed tokens/slots: parts can share the default-generic contract. */
 type BottomSheetContextValue =
     ResolvedComponentResult<BottomSheetStyleDefinition> & {
         /**
-         * The slot that is the minimized content; undefined when the root's
-         * `minimizedContent` is unset or its slot is not composed.
+         * Whether the header / footer is (part of) the minimized content;
+         * false when the root's `minimizedContent` does not include it or
+         * its slot is not composed.
          */
-        minimizedContent: BottomSheetMinimizedContent | undefined;
-        /** Expands a minimized sheet; wired to the minimized slot's press. */
+        headerMinimized: boolean;
+        footerMinimized: boolean;
+        /** Expands a minimized sheet; wired to the minimized slots' press. */
         onMinimizedPress: () => void;
     };
 

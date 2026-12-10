@@ -32,7 +32,7 @@ const meta = {
         backdrop: { control: 'boolean' },
         minimizedContent: {
             control: 'select',
-            options: ['header', 'footer'],
+            options: ['header', 'footer', 'both'],
         },
         initialHeight: { control: 'number' },
         maxHeight: { control: 'number' },
@@ -191,6 +191,32 @@ export const FooterAsMinimized: Story = {
                 <Text style={{ fontWeight: '600', paddingBottom: 8 }}>
                     12 items — tap to expand
                 </Text>
+                <Button text="Checkout" onPress={() => {}} />
+            </BottomSheet.Footer>
+        </SheetDemo>
+    ),
+};
+
+/**
+ * minimizedContent="both" keeps the Header and the Footer as the minimized
+ * content: the header sits above the pinned footer and the content is
+ * revealed between them as the sheet expands. Tapping either expands it.
+ */
+export const HeaderAndFooterAsMinimized: Story = {
+    args: { minimizedContent: 'both' },
+    render: (args) => (
+        <SheetDemo {...args}>
+            <BottomSheet.Header>
+                <Text style={{ fontSize: 17, fontWeight: '600' }}>
+                    Your cart — tap to expand
+                </Text>
+            </BottomSheet.Header>
+            <BottomSheet.Content>
+                {Array.from({ length: 12 }, (_, i) => (
+                    <Text key={i}>Item {i + 1}</Text>
+                ))}
+            </BottomSheet.Content>
+            <BottomSheet.Footer>
                 <Button text="Checkout" onPress={() => {}} />
             </BottomSheet.Footer>
         </SheetDemo>
