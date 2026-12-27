@@ -30,8 +30,9 @@ export * from './style-consts';
 
 /**
  * Ready-made family: every component with its preset definition, Inter as
- * the font (the app must load the `fontFaces` names) and a light initial
- * theme. Wrap the app in this StylesProvider (its `styles` and `theme` props
+ * the font (the app must load the `fontFaces` names), a light initial theme
+ * and text that never grows beyond its design size, whatever the system font
+ * scale. Wrap the app in this StylesProvider (its `styles` and `theme` props
  * still apply). For custom definitions, fonts, or a smaller bundle, call
  * createUI from 'rn-cuic/core' instead.
  */
@@ -58,6 +59,7 @@ export const {
 } = createUI({
     theme: 'light',
     fonts: { default: fontFaces },
+    maxFontSizeMultiplier: 1,
     components: {
         BottomSheet: bottomSheetFactory(),
         Button: buttonFactory(),

@@ -133,7 +133,8 @@ Rules:
 - **Reuse `src/shared/` before writing logic.** Check
   [src/shared/](../../../src/shared/) for existing hooks
   (`shared/hooks/`), plain functions (`shared/utils/`), context helpers
-  (`shared/contexts/`), animated wrappers (`shared/libs/`) and contract types
+  (`shared/contexts/`), animated wrappers (`shared/libs/`), internal
+  components (`shared/internal-components/`) and contract types
   (`shared/types.ts`) before implementing behavior in a component — never
   rewrite the same logic slightly differently. If a component needs a local
   variation, compose a local hook/function that delegates the heavy lifting
@@ -152,14 +153,20 @@ Rules:
   stays readable (user preference: no consolidation that hurts readability).
   `src/shared/` is internal except what its index re-exports via core.
 - Themed/animated components render Reanimated components (`Animated.View`,
-  `Animated.Text`, shared wrappers from
+  shared wrappers from
   [src/shared/libs/reanimated.ts](../../../src/shared/libs/reanimated.ts)
-  such as `AnimatedPressable`/`AnimatedTextInput` — add new
+  such as `AnimatedPressable` — add new
   `Animated.createAnimatedComponent(...)` instances there) — required
   wherever resolved slot styles carry CSS `transition`s or animated values.
   Components with NO animation (static layout primitives like VStack) use
   plain RN elements; only use Animated components when the element actually
   animates. `ThemeMode` lives in `src/shared/types.ts`.
+- **Text primitives**: render text with `CappedText`/`CappedTextInput` from
+  [src/shared/internal-components/capped-text.tsx](../../../src/shared/internal-components/capped-text.tsx),
+  never `Animated.Text`/`AnimatedTextInput` directly, so it follows the
+  `createUI` instance's `maxFontSizeMultiplier`. Hidden texts that measure
+  another text or input must receive the same `allowFontScaling` and
+  `maxFontSizeMultiplier` as what they measure.
 - **Fonts**: text-bearing components never hold `fontFamily`. Tokens carry
   `font: FontRole` (preset `'default'`, the only built-in role) plus a
   `FontWeight` token per text part, mirroring the size tokens (`fontWeight`,

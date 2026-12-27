@@ -148,7 +148,9 @@ between children.
 ## Zero setup: `rn-cuic/amitges`
 
 To skip `createUI` entirely, import the ready-made family. Every component
-comes with its preset, the Inter font, and a `'light'` initial theme.
+comes with its preset, the Inter font, and a `'light'` initial theme. Text never
+grows beyond its design size, whatever the system font scale (see
+[Font scaling](#font-scaling)).
 
 The app has to load Inter itself, registered under the names in the exported
 `fontFaces`: `Inter-Regular` (400), `Inter-Medium` (500), `Inter-SemiBold`
@@ -298,6 +300,31 @@ const { Button, Text, StylesProvider } = createUI({
 - **Per-component typeface.** Every text-bearing component has a `font` token
   (default `'default'`). Point it at another role, e.g.
   `styles={{ Button: { defaultTokens: { font: 'display' } } }}`.
+
+### Font scaling
+
+Text follows the system font size setting without a limit by default. Pass
+`maxFontSizeMultiplier` to `createUI` to cap how far every component's text can
+grow: `1` never exceeds the design size, `1.3` allows up to 130%. Text can still
+shrink below its design size. `rn-cuic/amitges` uses `1`.
+
+```tsx
+const { Text, StylesProvider } = createUI({
+    theme: 'light',
+    maxFontSizeMultiplier: 1.3,
+    components: {
+        Text: textFactory(),
+    },
+});
+```
+
+- **Per element.** The same prop on a Text, a text slot, or an input takes
+  precedence, and nested Text inherits it: `<Text maxFontSizeMultiplier={2}>`.
+  `0` removes the limit. On an input it applies to the typed text; set it on the
+  Header and Feedback slots separately.
+- **Your own text is not capped.** A plain React Native `Text` passed as content
+  or returned from a render function keeps following the system setting. Use the
+  family's `Text` there, or set the prop yourself.
 
 ### Text
 

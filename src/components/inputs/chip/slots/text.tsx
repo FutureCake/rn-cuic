@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, TextProps, TextStyle } from 'react-native';
-import Animated from 'react-native-reanimated';
 import type { ResolvedComponentTokens } from '../../../../providers-and-hooks';
+import { CappedText } from '../../../../shared/internal-components/capped-text';
 import { useSlotContext } from '../context';
 import type { ChipStyleDefinition } from '../types';
 
@@ -33,8 +33,8 @@ export function ChipText({ children, style, ...props }: ChipTextProps) {
     }
 
     return (
-        <Animated.Text {...props} style={[styles.text, style]}>
+        <CappedText {...props} style={[styles.text, style]}>
             {children}
-        </Animated.Text>
+        </CappedText>
     );
 }

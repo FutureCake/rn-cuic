@@ -6,6 +6,7 @@ import {
     type JSX,
     type ReactNode,
 } from 'react';
+import { MaxFontSizeMultiplierProvider } from '../../shared/contexts/max-font-size-multiplier';
 import type { Fonts } from '../../shared/types';
 import { createStyleKit } from './fonts';
 import { resolveComponentStyles } from './resolve';
@@ -48,8 +49,9 @@ export type StylesManager<Definitions, Theme extends string> = {
 
 /**
  * Creates an isolated provider/hook set bound to a typed component collection,
- * an ambient theme and optional fonts. Author definitions with the component's
- * define helper (for example defineButtonStyles) to preserve the typed contract.
+ * an ambient theme, optional fonts and an optional cap on the system font
+ * scale. Author definitions with the component's define helper (for example
+ * defineButtonStyles) to preserve the typed contract.
  */
 export function createStylesManager<
     Definitions extends {
@@ -59,7 +61,8 @@ export function createStylesManager<
 >(
     defaultStyles: Definitions,
     defaultTheme: Theme,
-    fonts?: Fonts
+    fonts?: Fonts,
+    maxFontSizeMultiplier?: number
 ): StylesManager<Definitions, Theme> {
     // Fonts are static per instance: resolve roles through one shared kit.
     const kit = createStyleKit(fonts);
@@ -121,7 +124,11 @@ export function createStylesManager<
         return (
             <StylesContext.Provider value={definitions}>
                 <ThemeContext.Provider value={themeValue}>
-                    {children}
+                    <MaxFontSizeMultiplierProvider
+                        value={maxFontSizeMultiplier}
+                    >
+                        {children}
+                    </MaxFontSizeMultiplierProvider>
                 </ThemeContext.Provider>
             </StylesContext.Provider>
         );

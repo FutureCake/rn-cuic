@@ -75,6 +75,13 @@ export function createUI<
      * registered names.
      */
     fonts?: Fonts;
+    /**
+     * Largest system font scale the components' text follows: `1` never grows
+     * text beyond its design size (it can still shrink), `1.3` allows up to
+     * 130%. Omit for no limit. The prop of the same name on a single text or
+     * input takes precedence.
+     */
+    maxFontSizeMultiplier?: number;
     components: Components &
         Record<
             string,
@@ -84,6 +91,7 @@ export function createUI<
 export function createUI(config: {
     theme: string;
     fonts?: Fonts;
+    maxFontSizeMultiplier?: number;
     components: Record<
         string,
         UIComponentDescriptor<StyleDefinitionShape, string, unknown>
@@ -96,7 +104,8 @@ export function createUI(config: {
     const manager = createStylesManager(
         definitions,
         config.theme,
-        config.fonts
+        config.fonts,
+        config.maxFontSizeMultiplier
     );
     const ui: Record<string, unknown> = { ...manager };
     for (const [key, descriptor] of Object.entries(config.components)) {

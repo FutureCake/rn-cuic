@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Animated from 'react-native-reanimated';
+import { CappedText } from '../../../../shared/internal-components/capped-text';
 import { extractOnlySlots } from '../../../../shared/utils/extract-singleton-slots';
 import {
     buildFieldInputProps,
@@ -81,6 +82,11 @@ export function createTextArea<Variant extends string, Theme extends string>({
         // measured from a hidden mirror of the text (iOS Fabric does not emit
         // onContentSizeChange while the input has a fixed height).
         const typography = pickTypography(styles.input);
+        /** The measuring texts must scale exactly like the input. */
+        const fontScaling = {
+            allowFontScaling: props.allowFontScaling,
+            maxFontSizeMultiplier: props.maxFontSizeMultiplier,
+        };
         const lineHeight =
             measuredLineHeight ??
             (typography.fontSize ?? tokens.fontSize) * 1.4;
@@ -125,7 +131,8 @@ export function createTextArea<Variant extends string, Theme extends string>({
             >
                 <Animated.View style={styles.container}>
                     {/* Invisible probe: one line of the input's font. */}
-                    <Animated.Text
+                    <CappedText
+                        {...fontScaling}
                         accessibilityElementsHidden
                         importantForAccessibility="no-hide-descendants"
                         numberOfLines={1}
@@ -142,12 +149,13 @@ export function createTextArea<Variant extends string, Theme extends string>({
                         }}
                     >
                         Ag
-                    </Animated.Text>
+                    </CappedText>
                     {/* Invisible mirror: the input's text at its content
                         width; its layout height drives growth. The zero-width
                         space keeps a trailing newline measurable. */}
                     {growEnabled && (
-                        <Animated.Text
+                        <CappedText
+                            {...fontScaling}
                             accessibilityElementsHidden
                             importantForAccessibility="no-hide-descendants"
                             onLayout={(event) =>
@@ -168,7 +176,7 @@ export function createTextArea<Variant extends string, Theme extends string>({
                         >
                             {text}
                             {'\u200B'}
-                        </Animated.Text>
+                        </CappedText>
                     )}
                     {slots.Header ??
                         (header !== undefined && (

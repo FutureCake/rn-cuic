@@ -10,6 +10,7 @@ import {
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { usePressedState } from '../../../shared/hooks/use-pressed-state';
+import { CappedText } from '../../../shared/internal-components/capped-text';
 import { AnimatedPressable } from '../../../shared/libs/reanimated';
 import type { StyleOverrides } from '../../../shared/types';
 import { barEntering, barLayout } from './animations';
@@ -182,11 +183,11 @@ export function createNotifications<
                                         : content}
                                 </View>
                             ) : (
-                                <Animated.Text
+                                <CappedText
                                     style={[structural.content, styles.message]}
                                 >
                                     {message}
-                                </Animated.Text>
+                                </CappedText>
                             )}
                             {closable && (
                                 <Pressable
@@ -195,9 +196,9 @@ export function createNotifications<
                                     hitSlop={8}
                                     onPress={close}
                                 >
-                                    <Animated.Text style={styles.close}>
+                                    <CappedText style={styles.close}>
                                         ✕
-                                    </Animated.Text>
+                                    </CappedText>
                                 </Pressable>
                             )}
                         </AnimatedPressable>

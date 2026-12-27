@@ -1,6 +1,6 @@
 import { useImperativeHandle } from 'react';
 import { StyleSheet, type StyleProp, type TextStyle } from 'react-native';
-import { AnimatedTextInput } from '../../../../../shared/libs/reanimated';
+import { CappedTextInput } from '../../../../../shared/internal-components/capped-text';
 import { useSlotContext, type TextInputInstance } from '../context';
 
 /** Native input props are set on the root; the slot only positions/styles it. */
@@ -19,7 +19,7 @@ export function TextFieldInput({ style }: TextFieldInputProps) {
     ]);
 
     return (
-        <AnimatedTextInput
+        <CappedTextInput
             selectionColor={tokens.textColor}
             lineBreakModeIOS="tail"
             cursorColor={tokens.textColor}

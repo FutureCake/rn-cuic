@@ -1,5 +1,5 @@
 import type { StyleProp, TextStyle } from 'react-native';
-import { AnimatedTextInput } from '../../../../../shared/libs/reanimated';
+import { CappedTextInput } from '../../../../../shared/internal-components/capped-text';
 import { useSlotContext } from '../context';
 
 /** Native input props are set on the root; the slot only positions/styles it. */
@@ -11,7 +11,7 @@ export function TextAreaInput({ style }: TextAreaInputProps) {
     const { styles, tokens, inputProps, inputHeight } =
         useSlotContext('TextArea.Input');
     return (
-        <AnimatedTextInput
+        <CappedTextInput
             cursorColor={tokens.textColor}
             selectionColor={tokens.textColor}
             {...inputProps}

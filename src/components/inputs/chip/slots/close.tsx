@@ -3,6 +3,7 @@ import type { ImageSourcePropType, StyleProp, TextStyle } from 'react-native';
 import { Pressable } from 'react-native';
 import Animated from 'react-native-reanimated';
 import type { ResolvedComponentTokens } from '../../../../providers-and-hooks';
+import { CappedText } from '../../../../shared/internal-components/capped-text';
 import { useSlotContext } from '../context';
 import type { ChipStyleDefinition } from '../types';
 
@@ -59,9 +60,7 @@ export function ChipClose({
             />
         );
     } else {
-        content = (
-            <Animated.Text style={[styles.close, style]}>✕</Animated.Text>
-        );
+        content = <CappedText style={[styles.close, style]}>✕</CappedText>;
     }
 
     return (

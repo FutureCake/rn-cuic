@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
-import Animated, {
-    interpolateColor,
-    useAnimatedStyle,
-} from 'react-native-reanimated';
+import { interpolateColor, useAnimatedStyle } from 'react-native-reanimated';
 import type { ResolvedComponentTokens } from '../../../../providers-and-hooks';
+import { CappedText } from '../../../../shared/internal-components/capped-text';
 import { AnimatedPressable } from '../../../../shared/libs/reanimated';
 import { useSlotContext } from '../context';
 import type { SwitchStyleDefinition } from '../types';
@@ -78,7 +76,7 @@ export function SwitchOption<Value>({
             {children !== undefined ? (
                 children({ title, selected, tokens, style: textStyle })
             ) : (
-                <Animated.Text style={textStyle}>{title}</Animated.Text>
+                <CappedText style={textStyle}>{title}</CappedText>
             )}
         </AnimatedPressable>
     );

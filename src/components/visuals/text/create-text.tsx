@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo } from 'react';
-import type { ColorValue } from 'react-native';
-import Animated from 'react-native-reanimated';
+import type { ColorValue, TextProps as NativeTextProps } from 'react-native';
+import { CappedText } from '../../../shared/internal-components/capped-text';
 import type { TextBuilderOptions, TextProps } from './types';
 
 /** The effective appearance a nested Text inherits from its nearest parent. */
@@ -10,6 +10,7 @@ type InheritedText = {
     theme: string;
     color: ColorValue | undefined;
     size: number | undefined;
+    maxFontSizeMultiplier: NativeTextProps['maxFontSizeMultiplier'];
 };
 
 // Module-level like slot contexts: nesting is shared across createUI families.
@@ -35,6 +36,7 @@ export function createText<
         theme: themeProp,
         color: colorProp,
         size: sizeProp,
+        maxFontSizeMultiplier: maxFontSizeMultiplierProp,
         style,
         styleOverrides,
         ...props
@@ -52,6 +54,8 @@ export function createText<
             themeProp ?? (parent?.theme as Theme | undefined) ?? ambientTheme;
         const color = colorProp ?? parent?.color;
         const size = sizeProp ?? parent?.size;
+        const maxFontSizeMultiplier =
+            maxFontSizeMultiplierProp ?? parent?.maxFontSizeMultiplier;
 
         const { styles } = useStyles({
             influences: { theme, variant, weight },
@@ -66,13 +70,24 @@ export function createText<
             },
         });
         const inherited = useMemo(
-            () => ({ variant, weight, theme, color, size }),
-            [variant, weight, theme, color, size]
+            () => ({
+                variant,
+                weight,
+                theme,
+                color,
+                size,
+                maxFontSizeMultiplier,
+            }),
+            [variant, weight, theme, color, size, maxFontSizeMultiplier]
         );
 
         return (
             <InheritedTextContext.Provider value={inherited}>
-                <Animated.Text {...props} style={styles.text} />
+                <CappedText
+                    {...props}
+                    maxFontSizeMultiplier={maxFontSizeMultiplier}
+                    style={styles.text}
+                />
             </InheritedTextContext.Provider>
         );
     };

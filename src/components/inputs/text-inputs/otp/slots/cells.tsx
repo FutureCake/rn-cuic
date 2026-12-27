@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 import type { ResolvedComponentTokens } from '../../../../../providers-and-hooks';
+import { useMaxFontSizeMultiplier } from '../../../../../shared/contexts/max-font-size-multiplier';
+import { CappedText } from '../../../../../shared/internal-components/capped-text';
 import { CARET_BLINK, SECURE_CHARACTER } from '../constants';
 import { useSlotContext } from '../context';
 import type { OTPFieldStyleDefinition } from '../types';
@@ -59,6 +61,13 @@ export function OTPFieldCells({ style, children }: OTPFieldCellsProps) {
         placeholder,
         sizingChar,
     } = useSlotContext('OTPField.Cells');
+    /** Set on the root; the cells' text must scale like the input. */
+    const fontScaling = {
+        allowFontScaling: inputProps.allowFontScaling,
+        maxFontSizeMultiplier: useMaxFontSizeMultiplier(
+            inputProps.maxFontSizeMultiplier
+        ),
+    };
     const layouts = useRef<CellLayout[]>([]);
     // RN's ViewStyle has no CSS animation props; Animated.View accepts them.
     const caretStyle = [styles.caret, CARET_BLINK as ViewStyle];
@@ -103,34 +112,37 @@ export function OTPFieldCells({ style, children }: OTPFieldCellsProps) {
                             ) : (
                                 <Animated.View style={cellStyle}>
                                     <View>
-                                        <Animated.Text
+                                        <CappedText
+                                            {...fontScaling}
                                             style={[
                                                 styles.cellText,
                                                 structural.sizer,
                                             ]}
                                         >
                                             {sizingChar}
-                                        </Animated.Text>
+                                        </CappedText>
                                         <View style={structural.content}>
                                             {char !== undefined ? (
-                                                <Animated.Text
+                                                <CappedText
+                                                    {...fontScaling}
                                                     style={styles.cellText}
                                                 >
                                                     {secure
                                                         ? SECURE_CHARACTER
                                                         : char}
-                                                </Animated.Text>
+                                                </CappedText>
                                             ) : (
                                                 !active &&
                                                 placeholder !== undefined && (
-                                                    <Animated.Text
+                                                    <CappedText
+                                                        {...fontScaling}
                                                         style={[
                                                             styles.cellText,
                                                             styles.placeholder,
                                                         ]}
                                                     >
                                                         {placeholder}
-                                                    </Animated.Text>
+                                                    </CappedText>
                                                 )
                                             )}
                                             {active && (
@@ -159,6 +171,7 @@ export function OTPFieldCells({ style, children }: OTPFieldCellsProps) {
                 natively. */}
             <TextInput
                 {...inputProps}
+                {...fontScaling}
                 onPressIn={handlePressIn}
                 style={[StyleSheet.absoluteFill, structural.input]}
             />

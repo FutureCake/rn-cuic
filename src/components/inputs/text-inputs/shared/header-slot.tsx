@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, TextProps, TextStyle } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { CappedText } from '../../../../shared/internal-components/capped-text';
 
 /**
  * Shared Header slot body. Each component keeps its own exported slot (its
@@ -30,8 +30,8 @@ export function SharedHeaderSlot<Tokens>({
     }
 
     return (
-        <Animated.Text {...props} style={[slotStyle, style]}>
+        <CappedText {...props} style={[slotStyle, style]}>
             {children}
-        </Animated.Text>
+        </CappedText>
     );
 }

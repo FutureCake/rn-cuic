@@ -5,8 +5,8 @@ import {
     type StyleProp,
     type TextStyle,
 } from 'react-native';
-import Animated from 'react-native-reanimated';
 import type { ResolvedComponentTokens } from '../../../../../providers-and-hooks';
+import { CappedText } from '../../../../../shared/internal-components/capped-text';
 import { useSlotContext } from '../context';
 import type { TextFieldStyleDefinition } from '../types';
 
@@ -46,7 +46,7 @@ export function TextFieldAction({
     if (typeof children === 'function') {
         content = children({ tokens, style: actionStyle, focused, disabled });
     } else if (typeof children === 'string') {
-        content = <Animated.Text style={actionStyle}>{children}</Animated.Text>;
+        content = <CappedText style={actionStyle}>{children}</CappedText>;
     } else {
         content = children;
     }

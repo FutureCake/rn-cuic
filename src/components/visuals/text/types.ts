@@ -81,8 +81,8 @@ export type TextBuilderOptions<
 };
 
 /**
- * A nested Text inherits its parent's variant, weight, theme, color and size unless
- * it sets them itself.
+ * A nested Text inherits its parent's variant, weight, theme, color, size and
+ * maxFontSizeMultiplier unless it sets them itself.
  */
 export type TextProps<
     Variant extends string = TextVariant,
