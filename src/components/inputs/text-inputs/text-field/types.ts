@@ -23,7 +23,11 @@ export type TextFieldStates = FieldStates;
 export type TextFieldSlotStyles = {
     container: ViewStyle;
     header: TextStyle;
+    /** Bordered row holding the input and its actions. */
+    inputContainer: ViewStyle;
     input: TextStyle;
+    /** Styles plain text actions; custom action content reads tokens. */
+    action: TextStyle;
     feedback: TextStyle;
 };
 
@@ -43,6 +47,8 @@ export type TextFieldTokens = {
     paddingY: ViewStyle['padding'];
     /** Space between the header, input and feedback. */
     gap: number;
+    /** Space between the input and its actions. */
+    actionGap: number;
     textColor: ColorValue;
     placeholderColor: ColorValue;
     bgColor: ColorValue;
@@ -78,9 +84,14 @@ export type TextFieldBuilderOptions<
 >;
 
 /**
- * Compose TextField.Header, TextField.Input and TextField.Feedback via children; they
- * always render header → input → feedback, whatever their order. Parts that
- * are omitted fall back to their defaults; any other child throws.
+ * Compose TextField.Header, TextField.Input, TextField.Action and
+ * TextField.Feedback via children; they always render header → input →
+ * feedback, whatever their order. Parts that are omitted fall back to their
+ * defaults; any other child throws.
+ *
+ * Actions placed before TextField.Input render on its left, those after it on
+ * its right. Without a TextField.Input, the first action goes left and the
+ * next one right.
  */
 export type TextFieldProps<
     Variant extends string = FeedbackVariant,

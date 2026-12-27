@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Image, Text, type ImageSourcePropType } from 'react-native';
 import { type TextFieldProps } from 'rn-cuic';
 import { withRenderContainer } from '../helpers/render-container';
 import { TextField } from '../helpers/ui';
+
+const icon: ImageSourcePropType = require('../../example/assets/android-icon-monochrome.png');
 
 const meta = {
     title: 'Inputs/TextField',
@@ -84,11 +86,14 @@ export const ValidateOnBlur: Story = {
 export const CompoundSlots: Story = {
     args: { header: undefined },
     render: (args) => (
-        <ControlledTextField {...args}>
+        <ControlledTextField
+            {...args}
+            styleOverrides={{ inputContainer: { borderRadius: 2 } }}
+        >
             <TextField.Header style={{ fontWeight: '600' }}>
                 Email address
             </TextField.Header>
-            <TextField.Input style={{ borderRadius: 2 }} />
+            <TextField.Input style={{ fontWeight: '600' }} />
             <TextField.Feedback>
                 {({ message, variant, style }) => (
                     <Text style={style}>
@@ -100,3 +105,57 @@ export const CompoundSlots: Story = {
         </ControlledTextField>
     ),
 };
+
+/** Actions before the input go left, those after it go right. */
+export const Actions: Story = {
+    args: { header: 'Search', placeholder: 'Search…' },
+    render: (args) => <SearchField {...args} />,
+};
+
+function SearchField(props: TextFieldProps) {
+    const [value, setValue] = useState('');
+    return (
+        <TextField {...props} value={value} onChangeText={setValue}>
+            <TextField.Action>
+                {({ tokens }) => (
+                    <Image
+                        source={icon}
+                        style={{
+                            width: tokens.fontSize,
+                            height: tokens.fontSize,
+                            tintColor: tokens.textColor,
+                        }}
+                    />
+                )}
+            </TextField.Action>
+            <TextField.Input />
+            {value !== '' && (
+                <TextField.Action
+                    accessibilityLabel="Clear search"
+                    onPress={() => setValue('')}
+                >
+                    ✕
+                </TextField.Action>
+            )}
+        </TextField>
+    );
+}
+
+export const RightActionOnly: Story = {
+    args: { header: 'Password', placeholder: 'Your password' },
+    render: (args) => <PasswordField {...args} />,
+};
+
+function PasswordField(props: TextFieldProps) {
+    const [visible, setVisible] = useState(false);
+    return (
+        <TextField {...props} secureTextEntry={!visible}>
+            <TextField.Input />
+            <TextField.Action onPress={() => setVisible(!visible)}>
+                {({ style }) => (
+                    <Text style={style}>{visible ? 'Hide' : 'Show'}</Text>
+                )}
+            </TextField.Action>
+        </TextField>
+    );
+}

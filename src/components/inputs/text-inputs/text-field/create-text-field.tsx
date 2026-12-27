@@ -1,14 +1,19 @@
+import { useRef } from 'react';
+import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { AnimatedPressable } from '../../../../shared/libs/reanimated';
 import { extractOnlySlots } from '../../../../shared/utils/extract-singleton-slots';
 import {
     buildFieldInputProps,
     useFieldBehavior,
 } from '../shared/use-field-behavior';
-import { ContextProvider } from './context';
+import { ContextProvider, type TextInputInstance } from './context';
+import { TextFieldAction } from './slots/action';
 import { TextFieldFeedback } from './slots/feedback';
 import { TextFieldHeader } from './slots/header';
 import { TextFieldInput } from './slots/input';
 import type { TextFieldBuilderOptions, TextFieldProps } from './types';
+import { splitActions } from './utils';
 
 /**
  * Bind shared behavior to the configured defaults and style hooks; the slot
@@ -34,6 +39,7 @@ export function createTextField<Variant extends string, Theme extends string>({
         onBlur,
         ...props
     }: TextFieldProps<Variant, Theme>) {
+        const inputRef = useRef<TextInputInstance>(null);
         const { theme: ambientTheme } = useTheme();
         const theme = themeProp ?? ambientTheme;
         const field = useFieldBehavior({
@@ -45,9 +51,10 @@ export function createTextField<Variant extends string, Theme extends string>({
             onBlur,
         });
 
+        const focused = field.focused && !disabled;
         const { styles, tokens } = useStyles({
             influences: { feedbackVariant: field.variant, theme },
-            states: { focused: field.focused && !disabled, disabled },
+            states: { focused, disabled },
             overrides: {
                 ...styleOverrides,
                 container: [styleOverrides?.container, style],
@@ -55,9 +62,12 @@ export function createTextField<Variant extends string, Theme extends string>({
         });
 
         /** Slots render in a fixed order (header → input → feedback). */
-        const slots = extractOnlySlots('TextField', children, {
+        const actions = splitActions(children, TextFieldAction, TextFieldInput);
+        const slots = extractOnlySlots('TextField', actions.rest, {
             Header: TextFieldHeader,
             Input: TextFieldInput,
+            // Already split off above; listed for the accepted-children error.
+            Action: TextFieldAction,
             Feedback: TextFieldFeedback,
         });
 
@@ -76,6 +86,9 @@ export function createTextField<Variant extends string, Theme extends string>({
                     validationMessage: field.validationMessage,
                     message: field.message,
                     variant: field.variant,
+                    inputRef,
+                    focused,
+                    disabled,
                 }}
             >
                 <Animated.View style={styles.container}>
@@ -83,7 +96,23 @@ export function createTextField<Variant extends string, Theme extends string>({
                         (header !== undefined && (
                             <TextFieldHeader>{header}</TextFieldHeader>
                         ))}
-                    {slots.Input ?? <TextFieldInput />}
+                    {/* Always rendered, so toggling an action never remounts
+                        (and blurs) the input. */}
+                    <AnimatedPressable
+                        accessible={false}
+                        focusable={false}
+                        android_disableSound
+                        disabled={disabled}
+                        onPress={() => inputRef.current?.focus()}
+                        style={[
+                            structural.inputContainer,
+                            styles.inputContainer,
+                        ]}
+                    >
+                        {actions.before}
+                        {slots.Input ?? <TextFieldInput />}
+                        {actions.after}
+                    </AnimatedPressable>
                     {slots.Feedback ?? (
                         <TextFieldFeedback>
                             {field.feedbackMessage}
@@ -97,6 +126,13 @@ export function createTextField<Variant extends string, Theme extends string>({
     return Object.assign(TextFieldRoot, {
         Header: TextFieldHeader,
         Input: TextFieldInput,
+        Action: TextFieldAction,
         Feedback: TextFieldFeedback,
     });
 }
+
+const structural = StyleSheet.create({
+    inputContainer: {
+        flexDirection: 'row',
+    },
+});

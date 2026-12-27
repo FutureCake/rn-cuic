@@ -22,6 +22,7 @@ export const textFieldStyleDefinition = defineTextFieldStyles({
         paddingX: spacings.s16,
         paddingY: spacings.s16,
         gap: spacings.s12,
+        actionGap: spacings.s8,
         opacity: 1,
         textColor: colors.text.primary.light,
         placeholderColor: colors.text.placeholder.light,
@@ -72,19 +73,32 @@ export const textFieldStyleDefinition = defineTextFieldStyles({
             fontSize: tokens.headerFontSize,
             color: tokens.textColor,
         }),
+        inputContainer: (tokens) => ({
+            alignItems: 'center',
+            gap: tokens.actionGap,
+            backgroundColor: tokens.bgColor,
+            borderColor: tokens.borderColor,
+            borderWidth: tokens.borderWidth,
+            borderRadius: tokens.radius,
+            paddingHorizontal: tokens.paddingX,
+            overflow: 'hidden',
+        }),
         input: (tokens, { font }) => ({
             ...font(tokens.font, tokens.fontWeight),
             fontSize: tokens.fontSize,
             textAlignVertical: 'center',
             includeFontPadding: false,
             color: tokens.textColor,
-            backgroundColor: tokens.bgColor,
-            borderColor: tokens.borderColor,
-            borderWidth: tokens.borderWidth,
-            borderRadius: tokens.radius,
+            // On the input rather than its container, so the full height of
+            // the field stays a native tap target.
             paddingVertical: tokens.paddingY,
-            paddingHorizontal: tokens.paddingX,
-            overflow: 'hidden',
+            // Android's EditText has default horizontal padding.
+            paddingHorizontal: 0,
+        }),
+        action: (tokens, { font }) => ({
+            ...font(tokens.font, tokens.fontWeight),
+            fontSize: tokens.fontSize,
+            color: tokens.textColor,
         }),
         feedback: (tokens, { font }) => ({
             ...font(tokens.font, tokens.feedbackFontWeight),

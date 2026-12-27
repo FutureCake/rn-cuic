@@ -80,6 +80,23 @@ export const Recipes: Story = {
     ),
 };
 
+/** Wrapped lines stay centered, except in the start-aligned text variant. */
+export const MultiLine: Story = {
+    args: {
+        text: 'A much longer button label that does not fit on one line and has to wrap',
+    },
+    render: (args) => (
+        <>
+            <Button {...args} variant="solid" />
+            <Button {...args} variant="outline" />
+            <Button {...args} variant="ghost" />
+            <Button {...args} variant="solid" shape="pill" />
+            <Button {...args} variant="solid" icon={icon} />
+            <Button {...args} variant="text" />
+        </>
+    ),
+};
+
 export const Disabled: Story = {
     args: {
         text: 'Unavailable',

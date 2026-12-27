@@ -157,6 +157,11 @@ export const buttonStyleDefinition = defineButtonStyles({
             ...font(tokens.font, tokens.fontWeight),
             fontSize: tokens.fontSize,
             color: tokens.textColor,
+            // Wrapped lines follow the container's alignment: centered for
+            // filled/bordered variants, start-aligned for the bare text variant.
+            textAlign: tokens.justifyContent === 'center' ? 'center' : 'auto',
+            // Wrap within the space left beside an icon instead of overflowing.
+            flexShrink: 1,
         }),
         icon: (tokens) => ({
             tintColor: tokens.textColor,

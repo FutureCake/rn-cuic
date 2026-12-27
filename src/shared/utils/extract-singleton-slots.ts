@@ -15,7 +15,7 @@ export type ExtractedSlots<Slots extends Record<string, ElementType>> = {
 };
 
 /** Direct children with fragments flattened, so slots inside them count. */
-function flattenFragments(children: ReactNode): ReactNode[] {
+export function flattenFragments(children: ReactNode): ReactNode[] {
     return Children.toArray(children).flatMap((child) =>
         isValidElement<{ children?: ReactNode }>(child) &&
         child.type === Fragment
